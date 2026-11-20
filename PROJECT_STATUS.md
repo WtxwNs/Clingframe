@@ -60,26 +60,28 @@ services are not authorized. The previous ScadLatch project remains preserved.
 
 ## Published release
 
-English README, Chinese quick start, installation instructions, reproduction,
-source licenses and contribution guide are prepared. Browser dependencies
-include unmodified Mediabunny under MPL-2.0, with its full license and source
-location included. GitHub checks and Pages deployment workflow are prepared.
-The public repository is https://github.com/WtxwNs/Clingframe. Alpha release
-`v0.1.0-alpha.1` was published on 20 November 2026 at 15:27:50 UTC from commit
-`b3da378af54ce2854fcb158ce4679605a483a040`:
-https://github.com/WtxwNs/Clingframe/releases/tag/v0.1.0-alpha.1.
-GitHub-hosted Actions could not start on the publishing account; remote CI and
-Pages deployment remain unavailable. Local checks and the public source were
-verified. Release attachments are the directly opened HTML (3,501,915 bytes),
-static hosting ZIP (2,219,525 bytes), Python wheel (36,090 bytes) and actual
-demonstration (9,313,047 bytes). The public ZIP and wheel have been downloaded;
-their bytes match the locally verified packages and every archive member
-passes integrity checking. An independent agent anonymously downloaded the
-public HTML attachment (HTTP 200), opened it in an isolated Chromium and
-completed both template workflows. Both actual exports decoded to 64 H.264
-frames with zero nominal timestamp error and checked design changes. There
-were zero HTTP requests during application use and zero page errors. The
-downloaded notices matched the full application and seven runtime licenses.
+Public repository: https://github.com/WtxwNs/Clingframe.
+Current release: https://github.com/WtxwNs/Clingframe/releases/tag/v0.1.0-alpha.2.
+Published on 21 November 2026 at 01:05:11 Asia/Shanghai from commit
+`6d9d1fe1a62b30332cbe08e6c66e2385a1758295`.
+
+Release attachments are the directly opened HTML (4,956,018 bytes), static
+hosting ZIP (3,309,269 bytes), Python wheel (37,058 bytes), garment template
+(1,088,531 bytes), and actual demonstration (6,888,231 bytes). Package integrity
+and 34 comparisons with current source/distribution files passed. Actual demo
+export retains 80 frames, exact nominal timestamps and the complete source credit.
+English and Chinese instructions, source licenses and contribution guidance are
+included. Mediabunny's MPL-2.0 license and source location are distributed.
+
+GitHub-hosted Actions could not start on the publishing account; the alpha.2
+run contains no executed steps. Remote CI and Pages deployment remain unavailable.
+The repository homepage points to the downloadable release.
+
+An independent agent anonymously downloaded the public alpha.2 HTML and opened
+that file alone in isolated Chromium. Editing the garment label, saving/reopening,
+downloading source credit and complete video export succeeded, with zero HTTP
+requests and page errors. Independent decoding found 80/80 frames, correct timing
+and exact agreement among video comment, downloaded credit and project SOURCE.txt.
 
 The actual development environment is Windows, Node 24.18.0, Python 3.12.13,
 PyTorch 2.9.1+cu128 and RTX 5090 Laptop GPU (24,463 MiB VRAM). Models and working
@@ -93,13 +95,12 @@ quality remain unverified. The white marker's partly occluded sample at frame
 60 remains below the generic 500-pixel design-change criterion. The independent
 frame review is a separate, scoped observation. No validation threshold changed.
 
-At the initial post-publication check, GitHub reported zero stars, forks and
-issues. Traffic data also reported zero; the new repository has no meaningful
-observation window yet. Internal attachment downloads are delivery checks and
-cannot establish adoption. No community announcement or direct outreach was sent.
+The alpha.2 publication check found zero GitHub stars, forks and issues. There
+is no meaningful adoption observation window. Internal attachment downloads
+are delivery checks. No community announcement or direct outreach was sent.
 
 The user authorized visual inspection of the licensed garment case and its
-generated outputs. That review is complete. Alpha.2 is being prepared with the
-garment template, source-credit support and actual recording. Next: verify its
-public download and address incoming GitHub feedback. Independent user use,
+generated outputs. That review is complete. Alpha.2 is public and independent
+public-download verification passed. Next: address incoming GitHub
+feedback about real footage, task completion and reuse. Independent user use,
 repeat use, third-party integration and release-day impact remain unverified.

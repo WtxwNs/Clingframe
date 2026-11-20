@@ -230,6 +230,16 @@ The public marker template includes its source credit. The editor's actual
 export writes the complete notice into MP4 comment metadata, independently
 read back through PyAV; saving and reopening preserve `SOURCE.txt` byte for byte.
 
+After alpha.2 publication, an independent agent anonymously downloaded its
+4,956,018-byte HTML and opened that file alone through `file://`. It changed
+the garment text to `PUBLIC / 02`, saved and reopened the downloaded project,
+downloaded the source notice, and exported an actual MP4. Independent PyAV
+decoding found 80/80 frames at 960 × 540, 30000/1001 fps, 2.669333-second duration
+and maximum timestamp error 4.44e-16 seconds. The video's comment, downloaded
+notice and dialog text all matched the saved project's `SOURCE.txt`. Application
+use produced zero HTTP requests and zero page errors. This is a delivery check
+on the same Windows machine, with separate user adoption evidence still absent.
+
 ## Demonstration
 
 The studio recording uses actual browser actions at their original speed. Its
