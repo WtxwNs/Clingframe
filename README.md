@@ -4,7 +4,7 @@
 
 [![Actual garment footage and exported surface marker](docs/media/garment-preview.webp)](docs/media/garment-marker.mp4)
 
-[Open the editable garment](web/public/examples/garment.clingframe) · [See the full-frame result](docs/media/garment-marker.mp4) · [34-second editor walkthrough](docs/media/garment-studio.webm)
+[Open the editor](https://wtxwns.github.io/Clingframe/) · [See the full-frame result](docs/media/garment-marker.mp4) · [34-second editor walkthrough](docs/media/garment-studio.webm)
 
 The preview shows a 2.669-second detail crop at original speed: a marker moves
 with a garment panel and fingers cover part of the lettering. Footage:
@@ -26,21 +26,30 @@ layers together in one `.clingframe` file.
 
 ## Try it with real footage
 
-**[Download Clingframe.html](https://github.com/WtxwNs/Clingframe/releases/download/v0.1.0-alpha.2/Clingframe.html)**
-and open it in a current desktop Chrome or Edge. Choose **Try garment marker**,
-cloth or paper. The application, all three templates, artwork and licenses are
-contained in one file.
+**[Open Clingframe in your browser](https://wtxwns.github.io/Clingframe/)**
+using a current desktop Chrome or Edge. Choose **Try garment marker**, cloth
+or paper. No account, installation or model download is needed to edit a template.
 
 1. Change the text, choose **Add sample artwork**, or add your own image.
 2. Play the video. Adjust each layer's position, size, rotation, opacity and order.
 3. Select **Export video** for a finished video, or save the project so someone
    else can change the design and reuse the motion.
 
-This route needs **no account, installation, web server or model download**.
-Opened projects and artwork stay in your browser. The included templates have
-been edited, saved, reopened and exported directly from the local HTML,
-with zero HTTP requests. The browser needs WebGL 2 and WebCodecs encoding
+Opened projects and artwork stay in your browser. The online garment workflow
+has completed editing, saving/reopening and full export over HTTPS. Its requests
+only fetched the page, application assets and selected example; no project upload
+or author API request occurred. The browser needs WebGL 2 and WebCodecs encoding
 support; actual export has been checked in Chromium on Windows.
+
+For offline use, **[download Clingframe.html](https://github.com/WtxwNs/Clingframe/releases/download/v0.1.0-alpha.2/Clingframe.html)**
+and open it directly. The 4.96 MB file contains the editor, all three templates,
+artwork and full license notices. All three template workflows completed through
+that file with zero HTTP requests.
+
+Try a [real template handoff](docs/try-a-template.md): create your own design,
+save its project, and let a recipient make another version using the same motion.
+You can voluntarily [report what happened](https://github.com/WtxwNs/Clingframe/issues/new?template=template-reuse.yml),
+including an unfinished attempt or a task the result did not serve.
 
 To run from source with **Node.js 22.12+**, execute `npm --prefix web ci` and
 `npm --prefix web run dev`, then open **http://127.0.0.1:5173**.

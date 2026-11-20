@@ -1,0 +1,61 @@
+name: Template reuse experience
+description: Share what happened when you adapted or handed over a prepared template.
+title: "Template reuse: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Feedback is voluntary; every field below is optional. An unfinished attempt is useful feedback too.
+
+        Open [the editor](https://wtxwns.github.io/Clingframe/) and choose **Try garment marker**. You can also [download the offline editor](https://github.com/WtxwNs/Clingframe/releases/download/v0.1.0-alpha.2/Clingframe.html). The [garment template](https://github.com/WtxwNs/Clingframe/releases/download/v0.1.0-alpha.2/garment.clingframe) is available separately.
+
+        This issue will be public. A text description is enough; files and personal details are unnecessary. Share only material you have permission to publish, and retain its source credit. Saved projects contain their source footage and added artwork. The editor sends no usage telemetry or automatic feedback.
+  - type: textarea
+    id: task
+    attributes:
+      label: Your intended use
+      description: What did you want to make, and which template did you use? Briefly describe your own text or artwork without including private information.
+  - type: dropdown
+    id: first-result
+    attributes:
+      label: First exported result
+      options:
+        - Exported a video I could use without help
+        - Exported a video I could use with help
+        - Exported a video that did not meet my needs
+        - Stopped before exporting
+        - Have not tried exporting
+  - type: dropdown
+    id: handoff
+    attributes:
+      label: Passing the saved project to someone else
+      description: Choose an outcome you observed or the recipient reported.
+      options:
+        - Have not passed it to anyone
+        - Passed it on and am waiting for a result
+        - Recipient changed the design and exported without help
+        - Recipient changed the design and exported with help
+        - Recipient tried but could not finish
+        - Recipient chose not to try
+        - Recipient outcome is unknown
+  - type: dropdown
+    id: second-task
+    attributes:
+      label: A second task using Clingframe
+      description: A different task can reuse the same template. Describe its purpose below if relevant.
+      options:
+        - Completed a second task
+        - Started a second task but have not finished
+        - Have a second task in mind but have not started
+        - Have no second task at present
+        - Do not intend to use it again
+  - type: textarea
+    id: experience
+    attributes:
+      label: What helped or prevented completion
+      description: Useful details include where you stopped, help you needed, whether the result suited the task, or why you used it again. Approximate time is welcome if you remember it; attachments are optional.
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, operating system and Clingframe version
+      placeholder: "Example: Chrome on Windows, alpha.2 downloaded HTML"

@@ -73,9 +73,13 @@ export retains 80 frames, exact nominal timestamps and the complete source credi
 English and Chinese instructions, source licenses and contribution guidance are
 included. Mediabunny's MPL-2.0 license and source location are distributed.
 
-GitHub-hosted Actions could not start on the publishing account; the alpha.2
-run contains no executed steps. Remote CI and Pages deployment remain unavailable.
-The repository homepage points to the downloadable release.
+The online editor is https://wtxwns.github.io/Clingframe/. Prebuilt files on
+`gh-pages` with `.nojekyll` deployed successfully in build `1387685057`, commit
+`fd2a85be04e3ff6a412ae05615b6ce4df748a556`. An independent actual HTTPS workflow
+completed editing, saving/reopening, source-credit download and 80-frame export.
+Requests were four same-origin static GETs; no uploads, author API calls or page
+errors occurred. Hosted creation shows local-author instructions. Project CI
+jobs remain unable to start; the managed Pages deployment succeeds independently.
 
 An independent agent anonymously downloaded the public alpha.2 HTML and opened
 that file alone in isolated Chromium. Editing the garment label, saving/reopening,
@@ -101,6 +105,9 @@ are delivery checks. No community announcement or direct outreach was sent.
 
 The user authorized visual inspection of the licensed garment case and its
 generated outputs. That review is complete. Alpha.2 is public and independent
-public-download verification passed. Next: address incoming GitHub
-feedback about real footage, task completion and reuse. Independent user use,
-repeat use, third-party integration and release-day impact remain unverified.
+download and HTTPS verification passed. The README offers immediate online
+editing and a specific template-handoff task. A voluntary GitHub issue form
+asks about actual task completion, help, recipient results and a second task.
+No feedback is submitted automatically. Next: address incoming GitHub evidence
+about usefulness and reuse. Independent user use, repeat use, third-party
+integration and release-day impact remain unverified.

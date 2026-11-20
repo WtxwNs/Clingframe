@@ -4,6 +4,11 @@ Open a compiled Clingframe surface project, replace its design, and export a vid
 
 ## Open the standalone studio
 
+The [online editor](https://wtxwns.github.io/Clingframe/) opens prepared templates
+over HTTPS. Your selected projects and artwork stay in the browser. The actual
+hosted garment workflow has completed editing, saving/reopening and full export.
+For publishing a static build, see [hosting.md](../docs/hosting.md).
+
 Download `Clingframe.html` from the GitHub release and open it in a current desktop Chrome or Edge. The single file contains the application, three real templates, and the original sample artwork. It runs directly from `file://`; Node.js, Python, a web server, and model downloads are unnecessary for editing these templates.
 
 Choose **Try garment marker**, **Try cloth surface** or **Try paper surface**, edit the text, and use **Add sample artwork** or your own image. **Save project** downloads an editable project; **Export video** encodes every source frame. The **Licenses** button opens the complete bundled notices and can save them as a text file. The brand link returns to the same HTML file. Preparing new footage uses the local author studio described below.

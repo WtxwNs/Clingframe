@@ -9,7 +9,8 @@ covered by fingers. The source clip, model selections, portable template and
 full video result are included. A 33.72-second recording shows actual editing,
 playback, saving/reopening, source-credit viewing and complete export.
 
-Download **Clingframe.html** and open it in a current desktop Chrome or Edge.
+[Open the online editor](https://wtxwns.github.io/Clingframe/) in a current desktop
+Chrome or Edge, or download **Clingframe.html** for offline use.
 Choose **Try garment marker**, change its text and export. The file includes
 the application, three real templates, sample artwork and full license notices.
 Editing prepared templates works directly from the file without a server,
@@ -40,7 +41,9 @@ environment, downloads and resource measurements. Use one continuous shot.
 Blur, weak texture, large folds and surfaces turning away can require correction
 or prevent preparation. Browser editing requires WebGL 2 and WebCodecs.
 
-GitHub-hosted CI and the hosted preview are currently unavailable. Local checks
+The online editor is published through GitHub Pages from prebuilt static files.
+Its actual HTTPS garment workflow passed editing, saving/reopening and complete
+export. The project's GitHub-hosted CI checks remain unavailable; local checks
 and independent reproduction are recorded in the repository.
 
 Clingframe source is Apache-2.0. Model code, weights, footage and dependencies

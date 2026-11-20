@@ -4,13 +4,17 @@ Clingframe 把真实视频中的运动表面制作成可编辑模板。你可以
 
 ## 使用真实模板
 
-下载 [Clingframe.html](https://github.com/WtxwNs/Clingframe/releases/download/v0.1.0-alpha.2/Clingframe.html)（约 4.96 MB），通过当前版本的桌面 Chrome 或 Edge 打开，选择 **Try garment marker**、**Try cloth surface** 或 **Try paper surface**。这个文件包含编辑器、三个真实模板、示例图片和完整许可说明。
+通过当前版本的桌面 Chrome 或 Edge 打开[在线编辑器](https://wtxwns.github.io/Clingframe/)，选择 **Try garment marker**、**Try cloth surface** 或 **Try paper surface**。使用模板无需账号、安装或模型下载。
 
 1. 修改文字，选择 **Add sample artwork** 添加示例图片，或者添加自己的图片。
 2. 播放视频，调整各个图层的位置、缩放、旋转、透明度和顺序。
 3. 选择 **Export video** 导出成片，或者选择 **Save project** 保存可编辑项目，供其他人继续创作。
 
-这条路径无需账号、安装、网页服务或模型下载。项目文件和图片在浏览器内部处理。已经通过实际操作确认：直接打开 HTML 后，三个模板均可完成编辑、保存、重新打开和导出，期间没有 HTTP 请求。浏览器需要支持 WebGL 2 和 WebCodecs 视频编码；实际检查环境为 Windows 上的 Chromium。
+项目文件和图片在浏览器内部处理。实际 HTTPS 检查完成了服装模板编辑、保存、重新打开和完整导出；网络请求只读取网页、程序资源和所选模板，没有上传项目或调用作者服务。浏览器需要支持 WebGL 2 和 WebCodecs 视频编码；实际检查环境为 Windows 上的 Chromium。
+
+离线使用时，下载 [Clingframe.html](https://github.com/WtxwNs/Clingframe/releases/download/v0.1.0-alpha.2/Clingframe.html)（约 4.96 MB）并直接打开。这个文件包含编辑器、三个真实模板、示例图片和完整许可说明；三个模板均已通过编辑、保存、重新打开和导出检查，期间没有 HTTP 请求。
+
+可以按照[模板交接任务](try-a-template.md)完成自己的设计，再把保存的项目交给需要制作其他版本的人。欢迎自愿提交[使用经历](https://github.com/WtxwNs/Clingframe/issues/new?template=template-reuse.yml)，包括未完成的操作、需要帮助的环节，以及是否用于第二项任务。
 
 需要从源码运行时，安装 Node.js 22.12 或更新版本，在仓库根目录执行 `npm --prefix web ci` 和 `npm --prefix web run dev`，然后打开 **http://127.0.0.1:5173**。[发布页面](https://github.com/WtxwNs/Clingframe/releases/tag/v0.1.0-alpha.2)还提供用于 HTTP/HTTPS 托管的静态文件和 Python 安装包。
 

@@ -183,6 +183,27 @@ and Python wheel also matched the locally verified packages byte for byte.
 These are independent agent delivery checks on the same Windows machine;
 external user adoption and other-machine compatibility remain unverified.
 
+## Public HTTPS editor
+
+On 21 November 2026, GitHub Pages published the prebuilt `gh-pages` branch at
+https://wtxwns.github.io/Clingframe/. Build `1387685057` completed successfully
+from `fd2a85be04e3ff6a412ae05615b6ce4df748a556`. The deployment uses `.nojekyll`
+and requires no project CI build job.
+
+An independent agent opened the actual HTTPS URL in Chromium without browser
+security overrides. The page returned HTTP 200. It changed the garment label,
+saved and reopened the downloaded project, downloaded its source credit, and
+exported a complete video. PyAV decoded all 80 frames at 960 × 540 and
+30000/1001 fps, duration 2.669333 seconds, maximum timestamp error 4.44e-16 seconds.
+The video comment and downloaded notice exactly matched the saved `SOURCE.txt`.
+
+The request record contains four HTTPS requests: page, JavaScript, CSS and the
+selected garment template. All are same-origin static GETs. Local blob reads
+remain in the browser; there were zero `/api` requests, uploads or page errors.
+**Create surface** displayed the local author-service command and address, with
+preparation controls unavailable on the hosted site. This verifies the public
+editing route on the same Windows machine, without establishing external adoption.
+
 ## Local service and failure cases
 
 Real HTTP requests have exercised source upload, model preparation, concurrent
