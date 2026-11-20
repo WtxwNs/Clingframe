@@ -151,11 +151,12 @@ separation. Vorbis output has not been independently exercised.
 Run the browser checks and independent decoder using [web/README.md](../web/README.md#check).
 The actual export path uses Mediabunny and WebCodecs with timestamped frames.
 DOM geometry checks cover widths 1920, 1440, 1366, 1024, 768 and 390 pixels.
-No visual inspection was used to certify appearance.
+These cloth/paper browser checks use numerical and DOM observations. The scoped
+garment frame inspection is documented below.
 
 ## Directly opened distribution
 
-The single-file build embeds the application, two actual templates, sample PNG
+Alpha.1's single-file build embeds the application, two actual templates, sample PNG
 and full runtime license notices in `Clingframe.html` (3,501,915 bytes). An
 isolated Chromium opens a copy of only that file through `file://`, with no
 server or security bypass flags. Both cloth and paper complete editing,
@@ -194,6 +195,40 @@ Python checks cover audio offsets and cropping, prompt validation, trustworthy
 anchor requirements, invisible intervals, endpoint support, mesh inversion,
 premultiplied alpha and foreground protection. Frontend checks cover actual
 project contents, design layers, correction persistence and decoded mask data.
+
+## Garment panel marker
+
+Recorded on 21 November 2026. The real source is Cooper Hewitt's *Collections in
+Motion: Folding Miyake Dress*, CC BY 3.0. The selected source frames 340–419 form
+one continuous closeup: 80 frames, 960 × 540, 30000/1001 fps and 2.669333 seconds.
+[Input, exact selections and command](inputs.md#cooper-hewitt-服装展开示范).
+
+The actual default 256-model preparation with SAM2.1 small completed in 14.92
+seconds, producing a 49-point mesh, foreground masks and a portable template.
+The browser added white `FOLD / 01` and amber `FOLD / HERE` variants, saved each,
+reopened each and exported all 80 H.264 frames. Maximum timestamp error was
+4.44e-16 seconds. The source, mask and surface bytes remained unchanged by editing.
+No motion corrections or additional model calls were used for either variant.
+
+An independent agent visually inspected all 80 decoded frames in sequential
+detail crops, plus selected full frames. The marker remains on the same raised
+panel with no obvious sudden transfer onto a hand. Fingers increasingly cover
+the text from frames 40–45; much of it stays hidden through frame 79. No obvious
+white lettering was seen inside the fingers. This is frame inspection with
+limited visibility, and cannot establish fine drift, pixel-level edge accuracy
+or real-time playback quality. It supports the specific small panel-marker task;
+general clothing, packaging and independent user adoption remain unverified.
+
+The existing generic design-change check retains its 500-pixel minimum. The
+white variant changes 910, 927 and 378 eligible pixels at frames 20, 40 and 60;
+the third sample does **not** pass that criterion. The amber variant passes all
+three samples. Media decoding and the scoped visual checks above are separate
+evidence. The smaller visible portion at frame 60 is consistent with finger
+occlusion, and the failed generic check has not been converted into a pass.
+
+The public marker template includes its source credit. The editor's actual
+export writes the complete notice into MP4 comment metadata, independently
+read back through PyAV; saving and reopening preserve `SOURCE.txt` byte for byte.
 
 ## Demonstration
 

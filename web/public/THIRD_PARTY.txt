@@ -47,6 +47,17 @@ SOFTWARE.
 
 Included footage
 
+examples/garment.clingframe and garment demonstration media:
+Collections in Motion: Folding Miyake Dress, by Cooper Hewitt, 12 February 2014.
+Source: https://www.youtube.com/watch?v=Sw2gyvEQkQU
+License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+https://creativecommons.org/licenses/by/3.0/
+License record: https://commons.wikimedia.org/wiki/File:Collections_in_Motion-_Folding_Miyake_Dress.webm
+Changes: source frames 340-419 from a continuous closeup, resized to 960x540,
+H.264 at original 30000/1001 fps, omitted audio, added tracking, foreground masks
+and editable text. SOURCE.txt and provenance.json are included in the project.
+Keep the source credit and license link when sharing derived compositions.
+
 examples/cloth.clingframe and examples/paper.clingframe contain footage from
 Deformable Object Tracking Dataset (DOT), sequences C10 and P01, camera cam001,
 normal-light frames 450–513. Source images and correspondences are CC0-1.0.

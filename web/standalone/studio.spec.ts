@@ -49,9 +49,9 @@ test('single local HTML opens both real templates and exports edited projects wi
     artifacts.push({ template: name, project: projectPath, video: videoPath });
   }
   await page.getByRole('button', { name: 'Licenses', exact: true }).click();
-  await expect(page.locator('.license-dialog')).toContainText('Mozilla Public License Version 2.0');
-  await expect(page.locator('.license-dialog')).toContainText('fflate 0.8.3');
-  await expect(page.locator('.license-dialog')).toContainText('Deformable Object Tracking Dataset');
+  await expect(page.getByRole('dialog', { name: 'Source and licenses', exact: true })).toContainText('Mozilla Public License Version 2.0');
+  await expect(page.getByRole('dialog', { name: 'Source and licenses', exact: true })).toContainText('fflate 0.8.3');
+  await expect(page.getByRole('dialog', { name: 'Source and licenses', exact: true })).toContainText('Deformable Object Tracking Dataset');
   const licensing = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Save license notices', exact: true }).click();
   const licensePath = resolve(directory, 'Clingframe-licenses.txt');

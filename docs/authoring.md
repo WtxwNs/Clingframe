@@ -122,6 +122,8 @@ sequence and degraded the cloth sequence; it is an explicit choice. See
 
 ## Input requirements
 
+- One continuous shot. Select an interval without an edit or camera cut; surface
+  coordinates describe one physical panel through that continuous motion.
 - Constant frame rate, fixed resolution, even width and height, at least two frames.
 - Studio limits: 30 seconds, 512 MB uploaded, 2 GiB decoded RGB data. Shortening
   footage or reducing resolution lowers preparation memory. The CLI does not

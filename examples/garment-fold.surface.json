@@ -1,0 +1,6 @@
+{
+  "name": "Garment fold marker — Cooper Hewitt",
+  "reference_frame": 20,
+  "corners": [[140, 176], [228, 135], [258, 229], [145, 249]],
+  "grid_size": 7
+}

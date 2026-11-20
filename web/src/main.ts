@@ -6,6 +6,7 @@ import { decodeMasks, type MaskFrames } from './masks';
 import { mountAuthor } from './author';
 import { mountMotion, type MotionUi } from './motion-ui';
 import { distribution, exampleUrl } from './distribution';
+import { sourceCreditText } from './source-credit';
 
 const icons = {
   play: '<svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg>',
@@ -110,6 +111,26 @@ const controls = element<HTMLFieldSetElement>('design-controls');
 const soundButton = document.createElement('button');
 soundButton.id = 'sound'; soundButton.className = 'pill-button'; soundButton.textContent = 'Sound off'; soundButton.disabled = true;
 element('loop').before(soundButton);
+const sourceCreditButton = document.createElement('button');
+sourceCreditButton.id = 'source-credit'; sourceCreditButton.className = 'text-button';
+sourceCreditButton.textContent = 'Source credit'; sourceCreditButton.hidden = true;
+document.querySelector('.stage-footer')!.append(sourceCreditButton);
+const sourceCreditDialog = document.createElement('dialog');
+sourceCreditDialog.className = 'license-dialog source-credit-dialog'; sourceCreditDialog.setAttribute('aria-labelledby', 'source-credit-heading');
+const sourceCreditHeading = document.createElement('h2'); sourceCreditHeading.id = 'source-credit-heading'; sourceCreditHeading.textContent = 'Source credit';
+const sourceCreditContent = document.createElement('pre');
+const closeSourceCredit = document.createElement('button');
+closeSourceCredit.className = 'quiet-button'; closeSourceCredit.textContent = 'Close source credit';
+const saveSourceCredit = document.createElement('button');
+saveSourceCredit.className = 'quiet-button'; saveSourceCredit.textContent = 'Save source credit';
+const sourceCreditActions = document.createElement('div'); sourceCreditActions.append(saveSourceCredit, closeSourceCredit);
+sourceCreditDialog.append(sourceCreditHeading, sourceCreditActions, sourceCreditContent); document.body.append(sourceCreditDialog);
+sourceCreditButton.addEventListener('click', () => sourceCreditDialog.showModal());
+closeSourceCredit.addEventListener('click', () => sourceCreditDialog.close());
+saveSourceCredit.addEventListener('click', () => {
+  if (project?.files['SOURCE.txt'] === undefined) return;
+  download(project.files['SOURCE.txt'] as BlobPart, `${fileName()}-SOURCE.txt`, 'text/plain;charset=utf-8');
+});
 
 function notice(message: string, error = false) {
   element('notice-text').textContent = message;
@@ -128,7 +149,7 @@ function setBusy(value: boolean, message = 'Opening your project') {
   controls.disabled = value || !project || !selectedLayer();
   refreshLayers();
   for (const id of ['save-project', 'export-video', 'text-tab', 'image-tab', 'play', 'show-grid', 'compare', 'loop', 'sound']) element<HTMLButtonElement>(id).disabled = value || !project;
-  for (const id of ['open-project', 'empty-open', 'create-surface', 'empty-create', 'try-surface', 'try-paper-surface']) element<HTMLButtonElement>(id).disabled = value;
+  for (const id of ['open-project', 'empty-open', 'create-surface', 'empty-create', 'try-surface', 'try-paper-surface', 'try-garment']) element<HTMLButtonElement>(id).disabled = value;
   seek.disabled = value || !project;
   const sampleArtwork = document.getElementById('sample-artwork') as HTMLButtonElement | null;
   if (sampleArtwork) sampleArtwork.disabled = value || !project;
@@ -180,6 +201,7 @@ async function importProject(file: File) {
   let committed = false;
   try {
     const next = readProject(new Uint8Array(await file.arrayBuffer()));
+    const creditText = sourceCreditText(next);
     const urlFor = (path: string) => {
       const url = URL.createObjectURL(new Blob([next.files[path] as BlobPart], { type: path.endsWith('.webm') ? 'video/webm' : 'video/mp4' }));
       urls.push(url); return url;
@@ -208,6 +230,8 @@ async function importProject(file: File) {
     objectUrls.forEach(URL.revokeObjectURL); objectUrls = urls;
     Object.values(artworks).forEach(bitmap => bitmap.close()); artworks = nextArtworks; artworkBytes = { ...next.assets };
     occlusion = maskFrames; project = next; state = structuredClone(next.editor);
+    sourceCreditContent.textContent = creditText ?? '';
+    sourceCreditButton.hidden = creditText === undefined;
     committed = true;
     syncControls(); renderArtwork(); playbackUi();
     motion?.reset();
@@ -493,11 +517,11 @@ for (const [id, destination, className] of [['create-surface', 'open-project', '
 const sampleOptions = document.createElement('div');
 sampleOptions.className = 'sample-options';
 element('empty-create').before(sampleOptions);
-for (const [id, name, label] of [['try-surface', 'cloth', 'Try cloth surface'], ['try-paper-surface', 'paper', 'Try paper surface']] as const) {
+for (const [id, name, label] of [['try-garment', 'garment', 'Try garment marker'], ['try-surface', 'cloth', 'Try cloth surface'], ['try-paper-surface', 'paper', 'Try paper surface']] as const) {
   const button = document.createElement('button');
   button.id = id; button.className = 'sample-button'; button.setAttribute('aria-label', label);
   const title = document.createElement('strong'); title.textContent = label;
-  const detail = document.createElement('small'); detail.textContent = 'TECHNICAL FOOTAGE';
+  const detail = document.createElement('small'); detail.textContent = name === 'garment' ? 'PANEL LABEL · CC BY 3.0' : 'TECHNICAL FOOTAGE';
   button.append(title, detail); sampleOptions.append(button);
   button.addEventListener('click', () => {
     void (async () => {
@@ -515,7 +539,7 @@ for (const [id, name, label] of [['try-surface', 'cloth', 'Try cloth surface'], 
 }
 const sampleDetails = document.createElement('details');
 sampleDetails.className = 'sample-details';
-sampleDetails.innerHTML = '<summary>About the real samples</summary><p>DOT CC0 cloth and paper footage, prepared with TAPNext++ and SAM2.1. These technical samples demonstrate editable moving surfaces. Local tracking drift can remain; motion correction tools preserve your adjustments in the project.</p>';
+sampleDetails.innerHTML = '<summary>About the real samples</summary><p>The garment example places a small panel label on a real clothing clip. Hand occlusion can hide part of the marker. Its CC BY 3.0 source credit remains in the project and exported video. DOT CC0 cloth and paper footage demonstrates editable technical surfaces. All examples were prepared with TAPNext++ and SAM2.1; local tracking drift can remain.</p>';
 element('empty-state').append(sampleDetails);
 if (distribution.assets) {
   document.querySelector<HTMLAnchorElement>('.brand')!.href = location.href.split('#')[0];
@@ -537,8 +561,8 @@ if (distribution.notices) {
   const licenseButton = document.createElement('button');
   licenseButton.className = 'text-button'; licenseButton.textContent = 'Licenses';
   document.querySelector('.stage-footer')!.append(licenseButton);
-  const dialog = document.createElement('dialog'); dialog.className = 'license-dialog';
-  const heading = document.createElement('h2'); heading.textContent = 'Source and licenses';
+  const dialog = document.createElement('dialog'); dialog.id = 'license-dialog'; dialog.className = 'license-dialog'; dialog.setAttribute('aria-labelledby', 'license-heading');
+  const heading = document.createElement('h2'); heading.id = 'license-heading'; heading.textContent = 'Source and licenses';
   const content = document.createElement('pre'); content.textContent = distribution.notices;
   const close = document.createElement('button'); close.className = 'quiet-button'; close.textContent = 'Close licenses';
   const save = document.createElement('button'); save.className = 'quiet-button'; save.textContent = 'Save license notices';

@@ -2,12 +2,16 @@
 
 **Turn moving surfaces into editable video mockups.**
 
-[![Actual Clingframe browser workflow](docs/media/preview.webp)](docs/media/clingframe-studio.webm)
+[![Actual garment footage and exported surface marker](docs/media/garment-preview.webp)](docs/media/garment-marker.mp4)
 
-[Watch the 42-second recording](docs/media/clingframe-studio.webm) · [Open its editable design](docs/media/demo-design.clingframe) · [See the exported video](docs/media/design.mp4)
+[Open the editable garment](web/public/examples/garment.clingframe) · [See the full-frame result](docs/media/garment-marker.mp4) · [34-second editor walkthrough](docs/media/garment-studio.webm)
 
-The animation is an eight-second excerpt at original speed. The full recording
-shows actual editing, playback, saving, reopening and export with prepared footage.
+The preview shows a 2.669-second detail crop at original speed: a marker moves
+with a garment panel and fingers cover part of the lettering. Footage:
+[Cooper Hewitt, CC BY 3.0](examples/garment-SOURCE.txt); added tracking and text.
+The walkthrough records actual garment editing, saving, reopening, source-credit
+viewing and export. Its [saved project](docs/media/garment-panel-02.clingframe)
+and [complete export](docs/media/garment-panel-02.mp4) are included.
 
 Put your artwork and text into real footage, keep the surface's movement and
 foreground visibility, and share the result as an editable template. Prepare
@@ -22,10 +26,10 @@ layers together in one `.clingframe` file.
 
 ## Try it with real footage
 
-**[Download Clingframe.html](https://github.com/WtxwNs/Clingframe/releases/download/v0.1.0-alpha.1/Clingframe.html)**
-(3.50 MB), then open it in a current desktop Chrome or Edge. Choose a real cloth
-or paper template. The application, both templates, artwork and licenses are
-contained in that one file.
+**[Download Clingframe.html](https://github.com/WtxwNs/Clingframe/releases/download/v0.1.0-alpha.2/Clingframe.html)**
+and open it in a current desktop Chrome or Edge. Choose **Try garment marker**,
+cloth or paper. The application, all three templates, artwork and licenses are
+contained in one file.
 
 1. Change the text, choose **Add sample artwork**, or add your own image.
 2. Play the video. Adjust each layer's position, size, rotation, opacity and order.
@@ -33,23 +37,29 @@ contained in that one file.
    else can change the design and reuse the motion.
 
 This route needs **no account, installation, web server or model download**.
-Opened projects and artwork stay in your browser. Both included templates have
-been edited, saved, reopened and exported directly from the downloaded HTML,
+Opened projects and artwork stay in your browser. The included templates have
+been edited, saved, reopened and exported directly from the local HTML,
 with zero HTTP requests. The browser needs WebGL 2 and WebCodecs encoding
 support; actual export has been checked in Chromium on Windows.
 
 To run from source with **Node.js 22.12+**, execute `npm --prefix web ci` and
 `npm --prefix web run dev`, then open **http://127.0.0.1:5173**.
-The [release](https://github.com/WtxwNs/Clingframe/releases/tag/v0.1.0-alpha.1)
+The [release](https://github.com/WtxwNs/Clingframe/releases/tag/v0.1.0-alpha.2)
 also contains a static bundle for HTTP/HTTPS hosting and the Python package.
 
-The examples contain actual camera footage from the CC0 DOT dataset. Both are
+The cloth and paper examples contain actual camera footage from the CC0 DOT dataset. Both are
 64 frames at 1224 × 1024, played at 12 fps. The original camera capture rate is
 unknown; 12 fps is the explicitly chosen demonstration timeline. They are
 technical cloth and paper footage. [Sources and processing](docs/inputs.md).
 
+The garment marker uses 80 consecutive frames of a Cooper Hewitt folding
+demonstration, 960 × 540, at the original 30000/1001 fps. Its CC BY 3.0 source
+credit stays in the project and the exported video's comment metadata. Use
+**Source credit** to save the attribution when sharing your composition.
+
 | Editable example | Download | Model preparation |
 | --- | ---: | --- |
+| [Garment panel marker](web/public/examples/garment.clingframe) | 1.09 MB | TAPNext++ and SAM2.1, including finger occlusion |
 | [Moving cloth](web/public/examples/cloth.clingframe) | 706 KB | TAPNext++ and SAM2.1 |
 | [Deforming paper](web/public/examples/paper.clingframe) | 1.23 MB | Same processing path |
 
@@ -62,6 +72,8 @@ technical cloth and paper footage. [Sources and processing](docs/inputs.md).
 - **Visibility:** reuse the prepared foreground mask and tracking confidence.
 - **The finished video:** export every source frame at its exact timestamp,
   with the original audio packets. Export speed does not change the timeline.
+- **Source credit:** view and save an included `SOURCE.txt`; video export keeps
+  it in the comment metadata and project saves retain its original bytes.
 
 Browser export uses WebCodecs through Mediabunny. Silent and AAC projects produce
 H.264 MP4; Opus or Vorbis projects produce VP9 WebM. Unsupported encoders produce
@@ -118,10 +130,17 @@ The [validation record](docs/validation.md) includes exclusions, both model
 resolutions and the fitting tradeoff.
 
 Weak texture, blur, large folds and surfaces turning away can cause drift or
-prevent preparation. Inspect your footage and use motion corrections where
+prevent preparation. Use one continuous shot and keep scene cuts outside the
+selected clip. Inspect your footage and use motion corrections where
 needed. The studio accepts constant-frame-rate clips up to 30 seconds, 512 MB
 uploaded and 2 GiB decoded RGB data. A minimum inference VRAM requirement has
 not been measured.
+
+The garment example establishes a small panel marker in one closeup. Its partly
+occluded white text falls below the generic 500-pixel design-change criterion at
+one sampled frame; that check remains unpassed. Media decoding and scoped visual
+review are documented separately. Broad clothing, packaging and segmentation
+quality remain unverified.
 
 ## Develop and contribute
 

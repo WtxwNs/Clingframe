@@ -64,4 +64,16 @@ python scripts/acquire_paper_input.py
 
 已通过 yt-dlp 从官方 YouTube 视频获取格式 136 的 1280×720 视频，9,134,483 字节；当前官方元数据仍标明 Cooper Hewitt 与 Creative Commons Attribution 许可。PyAV 完整解码得到 1216 帧，实际帧率为 **30000/1001 fps**。原文件与元数据分别保存在 `.cache/inputs/cooper-hewitt-youtube.mp4` 和 `.cache/inputs/cooper-hewitt-youtube.info.json`。
 
-运行 `python scripts/acquire_garment_input.py --source .cache/inputs/cooper-hewitt-youtube.mp4` 生成 `.cache/inputs/cooper-hewitt-folding-miyake-dress-10-14s.mp4`。片段包含原始编号 300–419 的 **120 个连续帧**，首尾原始时间为 **10.01–13.980633 秒**，保持原速，尺寸 960×540，H.264 编码，无音轨；输出时长 4.004 秒。全部帧和时间戳已解码验证，来源与改动记录在同目录的 `.provenance.json` 文件。该时间区间内具体表面的可用性、跟踪与图案放置质量尚未验证。
+运行 `python scripts/acquire_garment_input.py --source .cache/inputs/cooper-hewitt-youtube.mp4` 生成 `.cache/inputs/cooper-hewitt-folding-miyake-dress-10-14s.mp4`。片段包含原始编号 300–419 的 **120 个连续帧**，首尾原始时间为 **10.01–13.980633 秒**，保持原速，尺寸 960×540，H.264 编码，无音轨；输出时长 4.004 秒。全部帧和时间戳已解码验证，来源与改动记录在同目录的 `.provenance.json` 文件。该时间区间包含机位切换；表面追踪案例使用下述单镜头范围。
+
+发布的服装标记案例使用原视频 **340–419 帧**，同一个近景镜头，共 **80 帧**、约 **2.669333 秒**。原始时间为 11.344667–13.980633 秒，保持 30000/1001 fps，缩放至 960×540。可复现的实际模型输入为 [`examples/garment-fold.mp4`](../examples/garment-fold.mp4)，来源记录为 [`garment-fold.provenance.json`](../examples/garment-fold.provenance.json)。
+
+参考帧为片段第 20 帧，选择被抬起的左侧单片布面；四角和双手前景提示分别保存在 `examples/garment-fold.surface.json` 与 `examples/garment-fold.mask.json`。TAPNext++ 和 SAM2.1 完整准备约 14.92 秒。浏览器中的白色 `FOLD / 01` 标记用于标识这片布面；手指覆盖时只保留可见部分。范围、实际输出检查及限制见[验证记录](validation.md#garment-panel-marker)。
+
+准备命令：
+
+```text
+clingframe prepare examples/garment-fold.mp4 --surface examples/garment-fold.surface.json --checkpoint .cache/models/tapnextpp_ckpt.pt --mask examples/garment-fold.mask.json --mask-checkpoint .cache/models/sam2.1_hiera_small.pt --output .cache/my-garment-run
+```
+
+模板包含完整 `SOURCE.txt` 署名与来源记录，按 CC BY 3.0 提供。发布派生视频时保留作者、原作品名称、来源与许可链接，并说明追加的改动。[可复制的署名](../examples/garment-SOURCE.txt)。

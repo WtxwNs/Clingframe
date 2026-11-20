@@ -6,6 +6,7 @@ import {
 import type { EditorState, Project } from './project';
 import type { SurfaceRenderer } from './renderer';
 import type { MaskFrames } from './masks';
+import { sourceCreditText } from './source-credit';
 
 export interface ExportProjectVideoOptions {
   project: Project;
@@ -23,6 +24,7 @@ export async function exportProjectVideo({ project, state, canvas, renderer, occ
   const bytes = project.files[project.manifest.source];
   if (!bytes?.length) throw new Error('The project source video is missing.');
   if (canvas.width !== width || canvas.height !== height) throw new Error('The export canvas dimensions do not match the project.');
+  const comment = sourceCreditText(project);
   const input = new Input({ formats: ALL_FORMATS, source: new BufferSource(bytes) });
   let output: Output | undefined;
   let completed = false;
@@ -50,6 +52,7 @@ export async function exportProjectVideo({ project, state, canvas, renderer, occ
     signal.throwIfAborted();
     const target = new BufferTarget();
     output = new Output({ format: webm ? new WebMOutputFormat() : new Mp4OutputFormat(), target });
+    if (comment !== undefined) output.setMetadataTags({ comment });
     const videoSource = new CanvasSource(canvas, { codec, quality, latencyMode: 'quality' });
     output.addVideoTrack(videoSource, { frameRate: fps });
     const audioSource = audioCodec ? new EncodedAudioPacketSource(audioCodec) : undefined;

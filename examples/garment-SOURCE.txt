@@ -1,0 +1,15 @@
+Footage: Collections in Motion: Folding Miyake Dress
+Creator: Cooper Hewitt
+Original publication: 12 February 2014
+Source: https://www.youtube.com/watch?v=Sw2gyvEQkQU
+License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+License URL: https://creativecommons.org/licenses/by/3.0/
+License record: https://commons.wikimedia.org/wiki/File:Collections_in_Motion-_Folding_Miyake_Dress.webm
+
+Changes: Original source frames 340 through 419 inclusive were selected from one
+continuous closeup, resized to 960x540 and encoded as H.264 at the original
+30000/1001 fps. Audio is omitted. Clingframe adds tracked geometry, foreground
+masks and editable text. The FOLD / 01 text marks one garment panel.
+
+Keep this source credit and license link when sharing the footage or a derived
+composition, and describe your additional changes.

@@ -102,6 +102,19 @@ metadata. Clearing corrections restores the original geometry.
 schema is implemented by the browser's project reader. Consumers rendering a new
 image through the CLI use the canonical mesh and their supplied image.
 
+## Source credit
+
+Optional `SOURCE.txt` is a UTF-8 source-credit notice of at most 64 KiB. It can
+contain the source creator, title, URL, license and description of changes. The
+editor displays it as plain text, provides its original bytes as a download,
+preserves it when saving, and writes its text into the exported video's comment
+metadata. Invalid UTF-8 and oversized notices produce explicit errors. Retain the
+credit alongside shared media when a destination removes video metadata.
+
+The garment example also carries `provenance.json`, identifying its original
+continuous frame interval and processing. Unknown project members remain in
+saved projects.
+
 ## Render a different image
 
 ```text

@@ -4,9 +4,15 @@ Open a compiled Clingframe surface project, replace its design, and export a vid
 
 ## Open the standalone studio
 
-Download `Clingframe.html` from the GitHub release and open it in a current desktop Chrome or Edge. The single file contains the application, the real cloth and paper templates, and the original sample artwork. It runs directly from `file://`; Node.js, Python, a web server, and model downloads are unnecessary for editing these templates.
+Download `Clingframe.html` from the GitHub release and open it in a current desktop Chrome or Edge. The single file contains the application, three real templates, and the original sample artwork. It runs directly from `file://`; Node.js, Python, a web server, and model downloads are unnecessary for editing these templates.
 
-Choose **Try cloth surface** or **Try paper surface**, edit the text, and use **Add sample artwork** or your own image. **Save project** downloads an editable project; **Export video** encodes every source frame. The **Licenses** button opens the complete bundled notices and can save them as a text file. The brand link returns to the same HTML file. Preparing new footage uses the local author studio described below.
+Choose **Try garment marker**, **Try cloth surface** or **Try paper surface**, edit the text, and use **Add sample artwork** or your own image. **Save project** downloads an editable project; **Export video** encodes every source frame. The **Licenses** button opens the complete bundled notices and can save them as a text file. The brand link returns to the same HTML file. Preparing new footage uses the local author studio described below.
+
+**Source credit** displays and downloads a project's included `SOURCE.txt`.
+Saved projects preserve it, and exported videos include it in comment metadata.
+Keep this credit alongside shared compositions when a destination removes
+metadata. The garment example uses CC BY 3.0 Cooper Hewitt footage; its full
+source and transformations are recorded in `docs/inputs.md`.
 
 The standalone workflow has been exercised in isolated Chromium with no server, security bypass flags, or HTTP requests. The browser still needs its WebGL 2 and WebCodecs features enabled.
 
@@ -20,7 +26,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173`. **Try cloth surface** and **Try paper surface** open the included prepared examples with no GPU or model download. Use **Create surface** to prepare your own footage through the local author service on port 8768, or **Open project** to select a compiled `.zip` or `.clingframe` file.
+Open `http://127.0.0.1:5173`. The three **Try** buttons open the included prepared examples with no GPU or model download. Use **Create surface** to prepare your own footage through the local author service on port 8768, or **Open project** to select a compiled `.zip` or `.clingframe` file.
 
 The examples use DOT CC0 cloth and paper footage: 64 frames each, shown at 12 fps and prepared with TAPNext++ and SAM2.1. Both are labelled technical footage. Local tracking drift can remain, and correction tools preserve manual adjustments. Input attribution and preparation details are in the repository's `docs/inputs.md`.
 

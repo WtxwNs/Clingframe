@@ -4,17 +4,19 @@ Clingframe 把真实视频中的运动表面制作成可编辑模板。你可以
 
 ## 使用真实模板
 
-下载 [Clingframe.html](https://github.com/WtxwNs/Clingframe/releases/download/v0.1.0-alpha.1/Clingframe.html)（约 3.50 MB），通过当前版本的桌面 Chrome 或 Edge 打开，选择 **Try cloth surface** 或 **Try paper surface**。这个文件包含编辑器、两个真实模板、示例图片和完整许可说明。
+下载 [Clingframe.html](https://github.com/WtxwNs/Clingframe/releases/download/v0.1.0-alpha.2/Clingframe.html)（约 4.96 MB），通过当前版本的桌面 Chrome 或 Edge 打开，选择 **Try garment marker**、**Try cloth surface** 或 **Try paper surface**。这个文件包含编辑器、三个真实模板、示例图片和完整许可说明。
 
 1. 修改文字，选择 **Add sample artwork** 添加示例图片，或者添加自己的图片。
 2. 播放视频，调整各个图层的位置、缩放、旋转、透明度和顺序。
 3. 选择 **Export video** 导出成片，或者选择 **Save project** 保存可编辑项目，供其他人继续创作。
 
-这条路径无需账号、安装、网页服务或模型下载。项目文件和图片在浏览器内部处理。已经通过实际操作确认：直接打开 HTML 后，两个模板均可完成编辑、保存、重新打开和导出，期间没有 HTTP 请求。浏览器需要支持 WebGL 2 和 WebCodecs 视频编码；实际检查环境为 Windows 上的 Chromium。
+这条路径无需账号、安装、网页服务或模型下载。项目文件和图片在浏览器内部处理。已经通过实际操作确认：直接打开 HTML 后，三个模板均可完成编辑、保存、重新打开和导出，期间没有 HTTP 请求。浏览器需要支持 WebGL 2 和 WebCodecs 视频编码；实际检查环境为 Windows 上的 Chromium。
 
-需要从源码运行时，安装 Node.js 22.12 或更新版本，在仓库根目录执行 `npm --prefix web ci` 和 `npm --prefix web run dev`，然后打开 **http://127.0.0.1:5173**。[发布页面](https://github.com/WtxwNs/Clingframe/releases/tag/v0.1.0-alpha.1)还提供用于 HTTP/HTTPS 托管的静态文件和 Python 安装包。
+需要从源码运行时，安装 Node.js 22.12 或更新版本，在仓库根目录执行 `npm --prefix web ci` 和 `npm --prefix web run dev`，然后打开 **http://127.0.0.1:5173**。[发布页面](https://github.com/WtxwNs/Clingframe/releases/tag/v0.1.0-alpha.2)还提供用于 HTTP/HTTPS 托管的静态文件和 Python 安装包。
 
 两个示例包含 CC0 DOT 数据集中的真实布料和纸张视频，每段为 64 帧、1224×1024，展示速度为 12 fps、约 5.33 秒。原始相机采集帧率尚未确认，12 fps 是明确设置的展示速度。布料模板约 706 KB，纸张模板约 1.23 MB；两者属于技术验证素材。[来源与获取方法](inputs.md)。
+
+服装标记模板约 1.09 MB，使用 Cooper Hewitt 的服装折叠近景，共 80 帧、960×540，保持原始 30000/1001 fps。文字附着于同一折片，手指经过时部分文字被遮挡。素材使用 CC BY 3.0；选择 **Source credit** 可以查看、下载署名。保存项目保留原始署名文件，视频导出也把署名写入 comment 元数据。发布作品时保留来源与许可链接，并说明自己的改动。
 
 ## 编辑与保存
 
@@ -57,7 +59,7 @@ clingframe render web/public/examples/cloth.clingframe --art web/public/examples
 
 当前完整处理流程在上述设备上制作布料模板耗时 13.23 秒，包含原生图片渲染为 19.71 秒；纸张对应为 13.42 秒和 20.55 秒。计时从输入解码完成后开始，未包含安装、下载和浏览器操作。
 
-两段视频与公开标注插值结果的平均误差分别为 3.36 和 2.38 像素，最大误差分别为 24.17 和 15.79 像素。该结果包含插值与标定误差。分割准确性尚未通过逐帧掩码标注评价，普通服装、包装与手部遮挡质量仍需进一步验证。[完整记录](validation.md)包含评价范围、排除项、两种模型分辨率和拟合方法的代价。
+两段 DOT 视频与公开标注插值结果的平均误差分别为 3.36 和 2.38 像素，最大误差分别为 24.17 和 15.79 像素。该结果包含插值与标定误差。服装案例已经完成实际标记、手指遮挡和完整导出检查；它支持该近景中的小型折片标记，其他服装、包装与分割准确性仍需进一步验证。[完整记录](validation.md)包含评价范围、排除项、两种模型分辨率、拟合方法的代价，以及部分遮挡时白色标记未达到通用像素检查门槛的结果。
 
 实际浏览器检查已经完成图层编辑、保存与重新打开、运动修正、取消和视频下载。独立解码确认 MP4 保留全部 64 帧，时间戳准确；数学音频校准信号的频率、声道和起止时间均得到保留。该校准用于检查媒体处理，不代表真实语音或音乐质量评价。
 

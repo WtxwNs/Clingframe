@@ -1,5 +1,38 @@
 # Actual demonstration files
 
+`garment-studio.webm` records 33.72 seconds of actual editor operation:
+843 frames, 1440 × 1000, 25 fps. It opens the prepared garment template,
+plays the white marker, changes it to amber `FOLD / 02`, plays the edited result,
+saves and reopens the project, displays the source credit, and exports all frames.
+Playback and export waits remain at actual speed. No editing or subtitles were
+applied to the recording. It starts from already prepared tracking data.
+
+`garment-panel-02.clingframe` is the actual project saved during that recording.
+`garment-panel-02.mp4` is its complete browser export: 80 H.264 frames,
+960 × 540, 30000/1001 fps and 2.669333 seconds. The complete source notice
+remains in its comment metadata. The video and saved project retain the credit
+below; additional user edits should be described when redistributing them.
+
+`garment-preview.webp` contains all 80 actual source/export frames from the
+garment marker case at original speed (2,669 ms after millisecond rounding).
+Each side uses the same pixel crop `(70, 60, 390, 300)`, resized to 420 × 315.
+The 840 × 390 presentation includes labels and a visible source credit. The
+full-frame result is `garment-marker.mp4`; its reusable project is
+`../../web/public/examples/garment.clingframe`.
+
+Footage: **Collections in Motion: Folding Miyake Dress**, by **Cooper Hewitt**,
+12 February 2014. [Original source](https://www.youtube.com/watch?v=Sw2gyvEQkQU),
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Changes: continuous
+source frames 340–419, resizing, re-encoding at original speed, omitted audio,
+generated tracking and masks, and editable text. The preview adds a detail crop
+and comparison layout. [Complete credit](../../examples/garment-SOURCE.txt).
+
+Reproduce the preview from the actual export:
+
+```text
+python scripts/make_garment_preview.py web/public/examples/garment.clingframe docs/media/garment-marker.mp4 docs/media/garment-preview.webp
+```
+
 `clingframe-studio.webm` records 41.88 seconds of actual editor operation:
 1047 frames, 1440 × 1000, original speed. No footage was replaced, accelerated
 or filled in manually. It opens already prepared templates; model preparation

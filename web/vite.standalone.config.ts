@@ -9,7 +9,7 @@ const text = (path: string) => readFileSync(resolve(web, path), 'utf8');
 const data = (path: string, type: string) => `data:${type};base64,${readFileSync(resolve(web, path)).toString('base64')}`;
 const dependencies = ['fflate', 'mediabunny', 'ml-matrix', 'is-any-array', 'ml-array-rescale', 'ml-array-max', 'ml-array-min'];
 const notices = [
-  'Clingframe standalone studio\nThis file includes the application, actual cloth and paper surface projects, and original design artwork. Models are downloaded separately for authoring. Complete application and runtime licenses are embedded in this HTML and available through Licenses > Save license notices.',
+  'Clingframe standalone studio\nThis file includes the application, actual cloth, paper and garment surface projects, and original design artwork. Models are downloaded separately for authoring. Complete application and runtime licenses are embedded in this HTML and available through Licenses > Save license notices. Source credit for the garment footage is available in its project and exported video.',
   text('../LICENSE'),
   `Source-distribution record\nThe following repository and HTTP distribution paths identify those published source and server builds. All runtime license texts for this standalone file are included further below.\n\n${text('../THIRD_PARTY.md')}`,
   ...dependencies.map(name => {
@@ -25,6 +25,7 @@ export default defineConfig({
     assets: {
       cloth: data('public/examples/cloth.clingframe', 'application/zip'),
       paper: data('public/examples/paper.clingframe', 'application/zip'),
+      garment: data('public/examples/garment.clingframe', 'application/zip'),
       design: data('public/examples/design.png', 'image/png'),
     },
     notices,

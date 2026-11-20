@@ -38,7 +38,7 @@ test('narrow start screen and surface creator preserve reachable actions', async
   for (const width of [768, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
-    for (const selector of ['#try-surface', '#try-paper-surface', '#empty-create', '#empty-open']) {
+    for (const selector of ['#try-garment', '#try-surface', '#try-paper-surface', '#empty-create', '#empty-open']) {
       const control = page.locator(selector);
       await control.click({ trial: true });
       const box = await control.boundingBox();

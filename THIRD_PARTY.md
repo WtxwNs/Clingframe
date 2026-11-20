@@ -1,6 +1,6 @@
 # Third-party sources and notices
 
-Checked on 20 November 2026 against the installed package metadata, distributed
+Checked on 20–21 November 2026 against the installed package metadata, distributed
 license files and the official model and dataset sources identified below.
 Clingframe's own source uses [Apache-2.0](LICENSE).
 
@@ -60,6 +60,18 @@ RoboTAP authors**, *RoboTAP: Tracking Arbitrary Points for Few-Shot Visual
 Imitation*, ICRA 2024. Its official source is recorded in
 [docs/inputs.md](docs/inputs.md). This footage is used for local media validation;
 it is not included in the bundled cloth template.
+
+`web/public/examples/garment.clingframe` and the garment demonstration media use
+**Collections in Motion: Folding Miyake Dress**, by **Cooper Hewitt**, published
+12 February 2014, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+[Original video](https://www.youtube.com/watch?v=Sw2gyvEQkQU) and
+[reviewed license record](https://commons.wikimedia.org/wiki/File:Collections_in_Motion-_Folding_Miyake_Dress.webm).
+Changes: continuous source frames 340–419, resizing to 960 × 540, H.264 encoding
+at the original 30000/1001 fps, omitted audio, generated tracking and foreground
+masks, and added editable text. The animated preview crops the marked panel and
+places the actual source and exported frames beside each other at original speed.
+The project includes `SOURCE.txt` and `provenance.json`; preserve the credit and
+license link when sharing this footage or compositions derived from it.
 
 ## Included original artwork
 

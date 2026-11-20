@@ -1,6 +1,6 @@
 # Clingframe project state
 
-Updated 20 November 2026.
+Updated 21 November 2026.
 
 ## Product and authorization
 
@@ -42,13 +42,21 @@ services are not authorized. The previous ScadLatch project remains preserved.
   Windows machine. An independent clean frontend copy completed npm installation,
   20 numerical checks, build, actual browser editing/persistence/export and
   independent 64-frame output decoding using the public instructions.
-- Directly opened 3.50 MB HTML includes the app, real templates, artwork and
-  full licenses. Isolated file-protocol operation completes both template
-  workflows with zero HTTP requests. Independently decoded exports contain
-  all 64 frames with exact nominal timestamps and checked design changes.
-- Actual 41.88-second demonstration, editable design and video export are in
-  docs/media. Its eight-second animated preview is 422 KB. No visual inspection
-  tools were used to certify appearance.
+- Directly opened HTML includes the app, three real templates, artwork and
+  full licenses. Isolated file-protocol operation completes editing,
+  saving/reopening and full export with zero HTTP requests. Cloth and paper
+  exports retain all 64 frames with exact nominal timestamps and checked
+  design changes.
+- A continuous 80-frame Cooper Hewitt garment closeup was prepared in 14.92 s
+  with the default models. Its small editable panel marker follows the cloth
+  and is covered by fingers. An independent agent inspected all 80 frames;
+  the scoped result and generic design-check limitation are in docs/validation.md.
+- Source credit is available in the editor, preserved in saved projects and
+  written into video comment metadata. Actual MP4 metadata was read back.
+- Actual 33.72-second garment and 41.88-second cloth/paper demonstrations,
+  editable projects and exported videos are in docs/media. Recordings retain
+  real playback and export time. The garment preview includes all 80 frames
+  at original speed, with the detail crop and source credit disclosed.
 
 ## Published release
 
@@ -79,23 +87,19 @@ media are in ignored .cache; project dependencies are in .venv and web/node_modu
 
 ## Remaining evidence
 
-Ordinary clothing, packaging and real hand occlusion remain unverified. The
-licensed Cooper Hewitt garment input has been obtained from the official
-YouTube source and decoded. Its continuous 10–14 second interval contains
-120 frames at the original 30000/1001 fps, resized to 960 × 540. Surface
-preparation and placement quality on that input have not been established.
+The garment result establishes a small panel marker in one continuous shot.
+General clothing, packaging, fine tracking drift and pixel-level segmentation
+quality remain unverified. The white marker's partly occluded sample at frame
+60 remains below the generic 500-pixel design-change criterion. The independent
+frame review is a separate, scoped observation. No validation threshold changed.
 
 At the initial post-publication check, GitHub reported zero stars, forks and
 issues. Traffic data also reported zero; the new repository has no meaningful
 observation window yet. Internal attachment downloads are delivery checks and
 cannot establish adoption. No community announcement or direct outreach was sent.
 
-The immediate product requirement is a useful ordinary-footage composition with
-an identified target surface, intentional artwork placement and an assessment
-of tracking, occlusion and finished appearance. Source acquisition is complete;
-that creative assessment remains outstanding. Further packaging work cannot
-establish this result.
-
-Next: address permitted practical footage and incoming GitHub feedback. Independent
-user use, repeat use, third-party integration and release-day impact all remain
-unverified. Engineering acceptance does not establish those outcomes.
+The user authorized visual inspection of the licensed garment case and its
+generated outputs. That review is complete. Alpha.2 is being prepared with the
+garment template, source-credit support and actual recording. Next: verify its
+public download and address incoming GitHub feedback. Independent user use,
+repeat use, third-party integration and release-day impact remain unverified.
