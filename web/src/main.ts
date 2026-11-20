@@ -1,7 +1,7 @@
 import './style.css';
 import { frameAt, initialEditor, initialLayer, readProject, saveProject, surfaceAspect, type DesignLayer, type Project } from './project';
 import { SurfaceRenderer } from './renderer';
-import { SourceAudio } from './audio';
+import { exportProjectVideo } from './export';
 import { decodeMasks, type MaskFrames } from './masks';
 import { mountAuthor } from './author';
 import { mountMotion, type MotionUi } from './motion-ui';
@@ -45,7 +45,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
       <div class="transport"><button id="play" class="play-button" aria-label="Play video" disabled>${icons.play}</button><div class="time-readout"><span id="current-time">00:00.00</span><span>/</span><span id="duration">00:00.00</span></div><div class="timeline"><input id="seek" type="range" min="0" max="1" value="0" step="0.001" aria-label="Video position" disabled><div class="timeline-ruler"><span>START</span><span id="frame-label">FRAME —</span><span>END</span></div></div><button id="loop" class="pill-button active" disabled>Loop</button></div>
       <div class="stage-footer"><span id="video-metadata">SOURCE FOOTAGE + TRACKED SURFACE</span><span id="occlusion-status">OPEN A PROJECT TO BEGIN</span></div>
       <div class="notice" id="notice" role="status" hidden><span id="notice-text"></span><button id="dismiss-notice" aria-label="Dismiss message">×</button></div>
-      <div class="export-progress" id="export-progress" hidden><div><strong>Recording your design</strong><span id="export-percent">0%</span></div><progress id="export-meter" max="1" value="0"></progress><div><small>Real-time export · keep this tab visible · source audio included</small><button id="cancel-export">Cancel export</button></div></div>
+      <div class="export-progress" id="export-progress" hidden><div><strong>Rendering your video</strong><span id="export-percent">0%</span></div><progress id="export-meter" max="1" value="0"></progress><div><small id="export-detail">Every source frame · original audio preserved</small><button id="cancel-export">Cancel export</button></div></div>
     </section>
     <aside class="inspector"><div class="panel-title">MAKE IT YOURS<span>02</span></div>
       <fieldset id="design-controls" disabled>
@@ -78,7 +78,6 @@ function createVideo() {
 }
 
 let video = createVideo();
-const sourceAudio = new SourceAudio();
 let occlusion: MaskFrames | undefined;
 let project: Project | undefined;
 let state = initialEditor();
@@ -128,7 +127,7 @@ function setBusy(value: boolean, message = 'Opening your project') {
   controls.disabled = value || !project || !selectedLayer();
   refreshLayers();
   for (const id of ['save-project', 'export-video', 'text-tab', 'image-tab', 'play', 'show-grid', 'compare', 'loop', 'sound']) element<HTMLButtonElement>(id).disabled = value || !project;
-  for (const id of ['open-project', 'empty-open', 'create-surface', 'empty-create', 'try-surface']) element<HTMLButtonElement>(id).disabled = value;
+  for (const id of ['open-project', 'empty-open', 'create-surface', 'empty-create', 'try-surface', 'try-paper-surface']) element<HTMLButtonElement>(id).disabled = value;
   seek.disabled = value || !project;
   element('loading-state').hidden = !value || exporting;
   element('loading-message').textContent = message;
@@ -201,9 +200,8 @@ async function importProject(file: File) {
       if (bitmap.width > 8192 || bitmap.height > 8192 || decodedPixels > 64 * 1024 * 1024) throw new Error('Project artwork exceeds the browser limit: 8192 pixels per side and 64 megapixels across all images. Resize the artwork before importing.');
     }
     renderer.setProject(next);
-    sourceAudio.release();
     video.removeAttribute('src'); video.load();
-    video = candidate; presentedTime = 0; bindVideoEvents(video); sourceAudio.setMuted(video, previewMuted);
+    video = candidate; presentedTime = 0; bindVideoEvents(video); video.muted = previewMuted;
     objectUrls.forEach(URL.revokeObjectURL); objectUrls = urls;
     Object.values(artworks).forEach(bitmap => bitmap.close()); artworks = nextArtworks; artworkBytes = { ...next.assets };
     occlusion = maskFrames; project = next; state = structuredClone(next.editor);
@@ -360,7 +358,7 @@ async function importArtwork(file: File) {
 }
 
 function renderCurrentFrame() {
-  if (project) {
+  if (project && !exporting) {
     renderer.render(video, state, occlusion, (grid || !!motion?.active) && !exporting, original && !exporting, presentedTime); dirty = false;
     seek.value = String(video.currentTime);
     element('current-time').textContent = timeLabel(video.currentTime);
@@ -369,7 +367,6 @@ function renderCurrentFrame() {
     element('frame-label').textContent = `FRAME ${String(frame + 1).padStart(3, '0')} / ${project.manifest.frame_count}`;
     const confidence = project.surface.confidence[frame];
     element('frame-confidence').textContent = `${Math.round(confidence.reduce((a, b) => a + b, 0) / confidence.length * 100)}% TRACK CONFIDENCE`;
-    if (exporting) { const progress = video.currentTime / video.duration; element<HTMLProgressElement>('export-meter').value = progress; element('export-percent').textContent = `${Math.round(progress * 100)}%`; }
   }
 }
 
@@ -391,75 +388,42 @@ async function togglePlayback() {
 
 async function exportVideo() {
   if (!project || busy) return;
-  if (typeof MediaRecorder === 'undefined' || typeof canvas.captureStream !== 'function') throw new Error('Video recording is unavailable in this browser. Save the project and open it in a browser with MediaRecorder and canvas capture support.');
-  const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find(type => MediaRecorder.isTypeSupported(type));
-  if (!mime) throw new Error('This browser has no supported WebM or MP4 video encoder.');
-  if (document.hidden) throw new Error('Keep the editor tab visible throughout real-time video export.');
-  const previousTime = video.currentTime; const previousLoop = video.loop;
   video.pause();
+  const controller = new AbortController();
+  const cancelButton = element<HTMLButtonElement>('cancel-export');
+  cancelButton.disabled = false; cancelButton.textContent = 'Cancel export';
+  cancelExport = () => {
+    controller.abort();
+    cancelButton.disabled = true; cancelButton.textContent = 'Cancelling…';
+    element('export-detail').textContent = 'Cancelling after the current encoding operation';
+  };
   exporting = true; setBusy(true); element('export-progress').hidden = false;
+  element<HTMLProgressElement>('export-meter').value = 0;
+  element('export-percent').textContent = '0%';
+  element('export-detail').textContent = 'Preparing video encoder · original audio preserved';
   element('original-badge').hidden = true;
   element('project-status').textContent = 'EXPORTING';
-  let recorder: MediaRecorder | undefined;
-  let stream: MediaStream | undefined;
-  let audioTracks: MediaStreamTrack[] = [];
-  let stop: (() => void) | undefined;
-  let onMediaError: (() => void) | undefined;
-  let onProgress: (() => void) | undefined;
-  let stalledTimer: ReturnType<typeof setTimeout> | undefined;
-  let exportFailure: Error | undefined;
-  let cancelled = false;
   try {
-    audioTracks = await sourceAudio.capture(video);
-    video.loop = false;
-    await seekTo(video, 0);
-    renderer.render(video, state, occlusion);
-    stream = canvas.captureStream(project.manifest.fps);
-    audioTracks.forEach(track => stream!.addTrack(track));
-    recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12_000_000, audioBitsPerSecond: 192_000 });
-    const chunks: Blob[] = [];
-    recorder.addEventListener('dataavailable', event => { if (event.data.size) chunks.push(event.data); });
-    const finished = new Promise<void>((resolve, reject) => {
-      recorder!.addEventListener('stop', () => resolve(), { once: true });
-      recorder!.addEventListener('error', () => reject(new Error('The browser encoder stopped unexpectedly.')), { once: true });
+    renderer.previewFrame();
+    const result = await exportProjectVideo({ project, state, canvas, renderer, occlusion, signal: controller.signal,
+      onProgress: (completed, total) => {
+        if (controller.signal.aborted) return;
+        element<HTMLProgressElement>('export-meter').value = completed / total;
+        element('export-percent').textContent = `${Math.round(completed / total * 100)}%`;
+        element('export-detail').textContent = completed === total ? 'Finishing video and original audio' : `Rendering frame ${completed} / ${total} · original audio preserved`;
+      },
     });
-    stop = () => { if (recorder?.state === 'recording') recorder.stop(); };
-    onMediaError = () => { exportFailure = new Error('The source video could not be decoded during export. Recompile the project with a playable source video.'); stop?.(); };
-    onProgress = () => {
-      clearTimeout(stalledTimer);
-      stalledTimer = setTimeout(() => { exportFailure = new Error('Video playback stopped progressing for 15 seconds. Keep the editor visible and retry the export.'); stop?.(); }, 15000);
-    };
-    cancelExport = () => { cancelled = true; video.pause(); stop?.(); };
-    video.addEventListener('ended', stop, { once: true });
-    video.addEventListener('error', onMediaError, { once: true });
-    video.addEventListener('timeupdate', onProgress);
-    recorder.start(250);
-    onProgress();
-    await video.play();
-    await finished;
-    if (exportFailure) throw exportFailure;
-    video.removeEventListener('ended', stop);
-    if (cancelled) notice('Export cancelled. Your design remains in the editor.');
-    else {
-      const blob = new Blob(chunks, { type: mime });
-      if (!blob.size) throw new Error('The browser produced an empty recording.');
-      download(blob, `${fileName()}-design.${mime.includes('mp4') ? 'mp4' : 'webm'}`, mime);
-      notice('Video exported with the source audio. Browser recording runs in real time.');
-    }
+    download(result.bytes as BlobPart, `${fileName()}-design.${result.extension}`, result.mime);
+    notice(`Video exported: ${result.frames} frames with original source audio when present.`);
+  } catch (error) {
+    if (!controller.signal.aborted) throw error;
+    notice('Export cancelled. Your design remains in the editor.');
   } finally {
-    if (recorder?.state === 'recording') recorder.stop();
-    if (stop) video.removeEventListener('ended', stop);
-    if (onMediaError) video.removeEventListener('error', onMediaError);
-    if (onProgress) video.removeEventListener('timeupdate', onProgress);
-    clearTimeout(stalledTimer);
-    stream?.getTracks().forEach(track => track.stop());
-    audioTracks.forEach(track => track.stop());
-    video.pause(); video.loop = previousLoop;
     exporting = false; cancelExport = undefined; element('export-progress').hidden = true;
+    cancelButton.disabled = false; cancelButton.textContent = 'Cancel export';
     element('original-badge').hidden = !original;
-    setBusy(false); element('project-status').textContent = 'SURFACE READY';
-    await seekTo(video, previousTime); dirty = true;
-    sourceAudio.restore(video);
+    setBusy(false); element('project-status').textContent = project.motion?.keyframes.length ? 'MOTION CORRECTED' : 'SURFACE READY';
+    dirty = true; renderCurrentFrame();
   }
 }
 
@@ -498,11 +462,11 @@ function bindVideoEvents(media: HTMLVideoElement) {
 bindVideoEvents(video);
 soundButton.addEventListener('click', () => {
   previewMuted = !previewMuted;
-  sourceAudio.setMuted(video, previewMuted);
+  video.muted = previewMuted;
   soundButton.textContent = previewMuted ? 'Sound off' : 'Sound on';
   soundButton.classList.toggle('active', !previewMuted);
 });
-seek.addEventListener('input', () => { motion?.cancelDrag(); video.pause(); const time = Math.min(Number(seek.value), video.duration - .001); void seekTo(video, time).catch(report); });
+seek.addEventListener('input', () => { const time = Math.min(Number(seek.value), video.duration - .001); motion?.cancelDrag(); video.pause(); void seekTo(video, time).catch(report); });
 element('loop').addEventListener('click', () => { video.loop = !video.loop; element('loop').classList.toggle('active', video.loop); });
 element('show-grid').addEventListener('click', () => { grid = !grid; element('show-grid').classList.toggle('active', grid); dirty = true; });
 element('compare').addEventListener('click', () => { original = !original; element('compare').classList.toggle('active', original); element('original-badge').hidden = !original; dirty = true; });
@@ -510,7 +474,6 @@ element('save-project').addEventListener('click', () => { if (!project) return; 
 element('export-video').addEventListener('click', () => void exportVideo().catch(report));
 element('cancel-export').addEventListener('click', () => cancelExport?.());
 element('dismiss-notice').addEventListener('click', () => { element('notice').hidden = true; });
-document.addEventListener('visibilitychange', () => { if (document.hidden && exporting) cancelExport?.(); });
 document.addEventListener('keydown', event => { if (event.code === 'Space' && event.target instanceof HTMLElement && !['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(event.target.tagName)) { event.preventDefault(); void togglePlayback().catch(report); } });
 const dropZone = element('drop-zone');
 dropZone.addEventListener('dragover', event => { event.preventDefault(); if (!busy) dropZone.classList.add('dragging'); });
@@ -524,25 +487,32 @@ for (const [id, destination, className] of [['create-surface', 'open-project', '
   button.addEventListener('click', () => void openAuthor().catch(report));
   element(destination).before(button);
 }
-const trySurface = document.createElement('button');
-trySurface.id = 'try-surface'; trySurface.className = 'primary-button'; trySurface.textContent = 'Try a real surface';
-element('empty-create').before(trySurface);
-trySurface.addEventListener('click', () => {
-  void (async () => {
-    if (busy) return;
-    setBusy(true, 'Opening the real cloth sample');
-    let file: File;
-    try {
-      const response = await fetch(`${import.meta.env.BASE_URL}examples/cloth.clingframe`);
-      if (!response.ok) throw new Error(`The example project could not load (${response.status}). Check that the public examples folder is included in this installation.`);
-      file = new File([await response.blob()], 'cloth.clingframe', { type: 'application/zip' });
-    } finally { setBusy(false); }
-    await importProject(file);
-  })().catch(report);
-});
+const sampleOptions = document.createElement('div');
+sampleOptions.className = 'sample-options';
+element('empty-create').before(sampleOptions);
+for (const [id, name, label] of [['try-surface', 'cloth', 'Try cloth surface'], ['try-paper-surface', 'paper', 'Try paper surface']] as const) {
+  const button = document.createElement('button');
+  button.id = id; button.className = 'sample-button'; button.setAttribute('aria-label', label);
+  const title = document.createElement('strong'); title.textContent = label;
+  const detail = document.createElement('small'); detail.textContent = 'TECHNICAL FOOTAGE';
+  button.append(title, detail); sampleOptions.append(button);
+  button.addEventListener('click', () => {
+    void (async () => {
+      if (busy) return;
+      setBusy(true, `Opening the real ${name} sample`);
+      let file: File;
+      try {
+        const response = await fetch(`${import.meta.env.BASE_URL}examples/${name}.clingframe`);
+        if (!response.ok) throw new Error(`The example project could not load (${response.status}). Check that the public examples folder is included in this installation.`);
+        file = new File([await response.blob()], `${name}.clingframe`, { type: 'application/zip' });
+      } finally { setBusy(false); }
+      await importProject(file);
+    })().catch(report);
+  });
+}
 const sampleDetails = document.createElement('details');
 sampleDetails.className = 'sample-details';
-sampleDetails.innerHTML = '<summary>About the real sample</summary><p>DOT CC0 deforming-cloth footage. 64 frames shown at 12 fps, prepared with TAPNext++ and SAM2.1. Some areas drift as the cloth changes shape. This technical sample demonstrates an editable surface; it is not a finished clothing advertisement.</p>';
+sampleDetails.innerHTML = '<summary>About the real samples</summary><p>DOT CC0 cloth and paper footage, prepared with TAPNext++ and SAM2.1. These technical samples demonstrate editable moving surfaces. Local tracking drift can remain; motion correction tools preserve your adjustments in the project.</p>';
 element('empty-state').append(sampleDetails);
 element('empty-create').className = 'quiet-button';
 element('empty-open').className = 'quiet-button';

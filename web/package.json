@@ -1,15 +1,19 @@
 {
   "name": "clingframe-editor",
-  "version": "0.1.0",
+  "version": "0.1.0-alpha.1",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "build": "tsc --noEmit && vite build",
-    "test": "tsx --test src/project.test.ts src/motion-math.test.ts src/layers.test.ts"
+    "test": "tsx --test src/project.test.ts src/motion-math.test.ts src/layers.test.ts",
+    "browser:install": "node scripts/browser-tests.mjs install chromium --only-shell",
+    "test:e2e": "node scripts/browser-tests.mjs test",
+    "demo:record": "node scripts/browser-tests.mjs test --config playwright.demo.config.ts"
   },
-  "dependencies": { "fflate": "^0.8.3", "ml-matrix": "^6.15.1" },
+  "dependencies": { "fflate": "^0.8.3", "mediabunny": "^1.66.2", "ml-matrix": "^6.15.1" },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@types/node": "^22.15.0",
     "tsx": "^4.20.0",
     "typescript": "^5.9.3",

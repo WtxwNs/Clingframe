@@ -33,6 +33,35 @@
 
 这个独立示教文件尚未取得对应的点轨迹标注和前景遮挡区域标注。它目前适合作为真实输入读取与输出编码的集成材料，遮挡正确性需要额外的明确证据。
 
+## DOT 纸张 P01 / cam001
+
+[官方项目说明](https://fluorescentdot.github.io/)将 Paper 列为独立物体类别；完整官方说明 `.cache/inputs/DOT-readme.txt` 列出 P1–P20，提供正常光图像、逐帧二维/三维对应点和相机校准。此片段通过同一套准备和合成流程生成纸面设计模板，处理与误差结果见[验证记录](validation.md)。
+
+来源为同一 [DOT 数据集](https://doi.org/10.13021/ORC2020/XXLVXM)，许可为 **CC0-1.0**。官方元数据副本 `.cache/inputs/dot-metadata.json` 标明 `P01-10.zip` 文件编号 **2842**；归档目录保存在 `.cache/inputs/dot-paper-members.json`。`scripts/acquire_paper_input.py` 使用 remotezip 按 HTTP 范围读取 P01 的 450–513 连续原始帧及对应点，无需下载完整归档。
+
+P01 的参考对应点是 **13 行×15 列，共 195 点**。cam001 标定参数为 `fu=2313.992196`、`u0=632.577736`、`v0=513.904400`、`aspect=0.999845`；图像为 **1224×1024**。将官方第 450 帧三维点投影后，与发布二维坐标乘以 **0.5** 的结果比较，最大坐标差为 **0.506428 像素**。参考网格每行 X 与每列 Y 均递增，最小增量分别为 37.027358 和 36.043991 像素。
+
+`examples/dot-paper.surface.json` 的四角取自点编号 `[0,14,194,180]`，采用 7×7 模型查询网格；`examples/dot-paper.mask.json` 使用点编号 97 作为 surface 模式正提示。提示点来自纸面对应点，分割准确率尚未验证。
+
+原始资料保存在 `.cache/inputs/P01/`。输出视频路径为 `.cache/inputs/dot-paper-P01-cam001.mp4`，标注路径为 `.cache/inputs/dot-paper-P01-cam001.annotations.json`。脚本保留原始顺序，使用 **12 fps** 展示；原始采集帧率未知，标注中的 `original_fps` 为 `null`。对应点用于输入校准和后续误差检查，不作为模型预测输出。
+
+已完成 **64 帧**下载、编码及完整解码检查。首尾对应点平均位移 **13.147376 像素**，最大位移 **17.941879 像素**；第 485 帧相对参考帧的最大位移为 **84.897664 像素**，中间运动随后返回。实际模型追踪、分割、模板打包与设计视频合成均已运行，输出文件已通过独立解码和数值检查。
+
 ## 获取与验证
 
-运行 `python scripts/acquire_inputs.py` 获取布料连续帧并验证标定投影。依赖 NumPy、PyAV、remotezip，均直接导入。下载与派生媒体仅保存在忽略的 `.cache/inputs` 目录。视频、坐标与元数据通过文件解析和数值计算检查，未使用视觉工具。
+```text
+python scripts/acquire_inputs.py
+python scripts/acquire_paper_input.py
+```
+
+两条命令分别获取布料和纸张连续帧，并验证标定投影。依赖 NumPy、PyAV、remotezip，均直接导入；安装方式见[开发依赖说明](../CONTRIBUTING.md)。下载与派生媒体保存在忽略的 `.cache/inputs` 目录。视频、坐标与元数据通过文件解析和数值计算检查，未使用视觉工具。
+
+## Cooper Hewitt 服装展开示范
+
+来源为 Cooper Hewitt 的 *Collections in Motion: Folding Miyake Dress*（2014-02-12）。[Commons 文件页](https://commons.wikimedia.org/wiki/File:Collections_in_Motion-_Folding_Miyake_Dress.webm)说明纺织修复师 Kira Eng-Wilmot 展开并重新折叠 Issey Miyake 与 Reality Lab 设计的服装，标明 **CC BY 3.0**，并记录 2016-07-20 对原视频许可的复核。分发时署名 **Cooper Hewitt**，附[许可证链接](https://creativecommons.org/licenses/by/3.0/)与来源，并说明裁剪、缩放及合成等改动。
+
+官方原发布地址为 `https://www.youtube.com/watch?v=Sw2gyvEQkQU`；Commons 下载地址为 `https://upload.wikimedia.org/wikipedia/commons/a/a4/Collections_in_Motion-_Folding_Miyake_Dress.webm`。文件页记载原文件为 18,533,422 字节、1920×1080、40.638 秒。
+
+已通过 yt-dlp 从官方 YouTube 视频获取格式 136 的 1280×720 视频，9,134,483 字节；当前官方元数据仍标明 Cooper Hewitt 与 Creative Commons Attribution 许可。PyAV 完整解码得到 1216 帧，实际帧率为 **30000/1001 fps**。原文件与元数据分别保存在 `.cache/inputs/cooper-hewitt-youtube.mp4` 和 `.cache/inputs/cooper-hewitt-youtube.info.json`。
+
+运行 `python scripts/acquire_garment_input.py --source .cache/inputs/cooper-hewitt-youtube.mp4` 生成 `.cache/inputs/cooper-hewitt-folding-miyake-dress-10-14s.mp4`。片段包含原始编号 300–419 的 **120 个连续帧**，首尾原始时间为 **10.01–13.980633 秒**，保持原速，尺寸 960×540，H.264 编码，无音轨；输出时长 4.004 秒。全部帧和时间戳已解码验证，来源与改动记录在同目录的 `.provenance.json` 文件。该时间区间内具体表面的可用性、跟踪与图案放置质量尚未验证。

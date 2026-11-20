@@ -20,22 +20,27 @@ def read_artwork(path: Path) -> np.ndarray:
 
 def render_frames(
     video: Video, vertices: np.ndarray, uv: np.ndarray, triangles: np.ndarray,
-    artwork: np.ndarray, *, occlusion: np.ndarray | None = None,
+    artwork: np.ndarray, *, confidence: np.ndarray,
+    confidence_threshold: float = 0.3, occlusion: np.ndarray | None = None,
     progress: Callable[[int, int], None] | None = None,
 ) -> np.ndarray:
     if vertices.ndim != 3 or vertices.shape[0] != len(video.frames) or vertices.shape[2] != 2:
         raise ValueError("The surface must contain XY coordinates for every video frame.")
     if uv.shape != vertices.shape[1:] or not np.isfinite(uv).all() or np.any((uv < 0) | (uv > 1)):
         raise ValueError("Surface texture coordinates must lie between zero and one.")
+    if confidence.shape != vertices.shape[:2] or not np.isfinite(confidence).all() or np.any((confidence < 0) | (confidence > 1)):
+        raise ValueError("Every surface vertex in every frame needs a finite confidence value from zero to one.")
     if occlusion is not None and occlusion.shape != video.frames.shape[:3]:
         raise ValueError("The occlusion mask must match every video frame.")
     height, width = video.frames.shape[1:3]
     texture_coordinates = uv * [artwork.shape[1] - 1, artwork.shape[0] - 1]
     rendered = np.empty_like(video.frames)
     for index, (frame, positions) in enumerate(zip(video.frames, vertices, strict=True)):
-        map_x, map_y, coverage = inverse_uv(texture_coordinates, positions, triangles, (height, width))
+        mapping = inverse_uv(texture_coordinates, positions, triangles, (height, width), confidence=confidence[index])
         mask = occlusion[index].astype(np.float32) / 255 if occlusion is not None else None
-        rendered[index] = composite_surface(frame, artwork, map_x, map_y, coverage, occlusion_mask=mask)
+        rendered[index] = composite_surface(
+            frame, artwork, mapping, occlusion_mask=mask, confidence_threshold=confidence_threshold,
+        )
         if progress is not None:
             progress(index + 1, len(video.frames))
     return rendered
@@ -71,7 +76,7 @@ def render_project(project: Path, artwork_path: Path, output: Path) -> None:
         frames = render_frames(
             video, np.asarray(surface["vertices"], dtype=np.float64),
             np.asarray(surface["uv"], dtype=np.float64), np.asarray(surface["triangles"]),
-            artwork, occlusion=masks,
+            artwork, confidence=np.asarray(surface["confidence"], dtype=np.float64), occlusion=masks,
             progress=lambda current, total: print(f"Rendering {current}/{total}", flush=True),
         )
         write_video(output, frames, video.fps, audio_source=source)

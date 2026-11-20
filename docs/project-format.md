@@ -44,11 +44,43 @@ The JSON named by `surface` contains:
 All numbers must be finite. Every frame has the same vertices and connectivity.
 Triangles have positive signed area in screen coordinates. The current adapter
 records TAPNext++ visibility as 0 or 1; these values do not certify geometric
-accuracy. Surface fitting uses the available observations, and unsupported mesh
-foldovers stop preparation.
+accuracy. Surface preparation preserves every observation whose confidence is
+at least 0.6 at its exact tracked coordinates. For an invisible interval with
+observations on both sides, SciPy PCHIP interpolates the pixel X and Y coordinates
+using up to two nearest observations on each side. It preserves the confidence
+values recorded by the tracker.
+
+An invisible interval at the beginning or end of a clip uses affine motion from
+one fixed set of supporting vertices that stay visible throughout that interval
+and its nearby observations. The missing vertex keeps its nearest observed
+offset from this affine motion. At least six noncollinear visible anchors are
+required in every frame; endpoint prediction additionally requires six
+continuously visible supporting anchors. A vertex with no trustworthy observation,
+insufficient support, or any folded or nearly edge-on output triangle stops
+preparation with an error.
+
+This interpolation preserves tracker localization errors and does not denoise
+visible observations. Missing motion is an estimate; fast deformation and long
+occlusions can remain inaccurate. On the evaluated cloth256 sequence, invisible
+point error had a mean of 4.151 pixels and a maximum of 8.844 pixels; preserving
+observations trades away part of spatial smoothing's denoising effect. The
+paper256 visibility-switch maximum step was 4.070 pixels. These are DOT annotation
+displacement-interpolation checks, which include calibration/interpolation error,
+not a guarantee for other videos. Complete coordinates, visible/invisible segment
+statistics and triangle checks are reproducible with
+`scripts/check_temporal_fit.py` and the input acquisition instructions in
+[inputs.md](inputs.md).
 
 Frame `i` covers source time `[i / fps, (i + 1) / fps)`. The browser uses the
 decoded source frame's media timestamp to select both geometry and occlusion.
+
+Both renderers interpolate confidence within each triangle. By default, values
+at or below 0.3 preserve the source; values at or above 0.45 allow the design's
+full opacity. Between those bounds, opacity uses `t * t * (3 - 2 * t)` with
+`t = (confidence - 0.3) / 0.15`. Foreground exclusion and the design's own alpha
+multiply this opacity. The browser can store a different confidence threshold
+in its editing settings. Confidence affects visibility; it does not adjust
+vertex positions or certify tracking accuracy.
 
 ## Editing metadata
 

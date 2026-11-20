@@ -4,7 +4,7 @@ import cv2
 import numpy as np
 from scipy.spatial import Delaunay
 
-from clingframe.surface import composite_surface, inverse_uv, solve_surface
+from clingframe.surface import SurfaceMap, composite_surface, inverse_uv, solve_surface
 
 
 def reference_mesh():
@@ -14,6 +14,7 @@ def reference_mesh():
 
 
 class SurfaceTests(unittest.TestCase):
+    # 这些坐标构造检查已知数学运动，不代表相机视频或模型预测。
     def test_affine_motion_and_low_confidence_vertices(self):
         reference, triangles = reference_mesh()
         affine = np.array([[1.05, -0.12, 5.0], [0.08, 0.95, 7.0]])
@@ -26,6 +27,65 @@ class SurfaceTests(unittest.TestCase):
         np.testing.assert_allclose(solution.vertices[0], reference, atol=1e-10)
         np.testing.assert_allclose(solution.vertices[1], expected, atol=1e-10)
         np.testing.assert_array_equal(solution.confidence, confidence)
+
+    def test_bounded_hidden_interval_preserves_linear_motion_and_observations(self):
+        reference, triangles = reference_mesh()
+        expected = np.stack([reference + [2.0 * frame, -0.5 * frame] for frame in range(7)])
+        tracks = expected.copy()
+        confidence = np.ones(tracks.shape[:2])
+        confidence[2:5, 4] = 0
+        tracks[2:5, 4] += [900, -800]
+        solution = solve_surface(reference, triangles, tracks, confidence)
+        np.testing.assert_allclose(solution.vertices, expected, atol=1e-10)
+        np.testing.assert_array_equal(solution.vertices[confidence == 1], tracks[confidence == 1])
+        np.testing.assert_array_equal(solution.confidence, confidence)
+        np.testing.assert_allclose(np.diff(solution.vertices[:, 4], axis=0), np.tile([2, -0.5], (6, 1)), atol=1e-10)
+
+        measured = expected.copy()
+        measured[:, 4, 0] += np.arange(7) ** 2 * 0.1
+        unchanged = solve_surface(reference, triangles, measured, np.ones(tracks.shape[:2]))
+        np.testing.assert_array_equal(unchanged.vertices, measured)
+
+    def test_prefix_and_suffix_hidden_intervals_follow_affine_support(self):
+        reference, triangles = reference_mesh()
+        expected = np.stack([
+            cv2.transform(reference[None], np.array([
+                [1 + 0.02 * frame, -0.01 * frame, 0.4 * frame],
+                [0.01 * frame, 1 - 0.01 * frame, 0.2 * frame],
+            ]))[0]
+            for frame in range(6)
+        ])
+        expected[:, 4] += [0.5, -0.4]
+        tracks = expected.copy()
+        confidence = np.ones(tracks.shape[:2])
+        confidence[[0, 1, 4, 5], 4] = 0
+        tracks[[0, 1, 4, 5], 4] += [900, -800]
+        solution = solve_surface(reference, triangles, tracks, confidence)
+        np.testing.assert_allclose(solution.vertices, expected, atol=1e-10)
+        np.testing.assert_array_equal(solution.vertices[confidence == 1], tracks[confidence == 1])
+
+    def test_unobserved_vertex_and_insufficient_continuous_support_fail(self):
+        reference, triangles = reference_mesh()
+        tracks = np.repeat(reference[None], 5, axis=0)
+        confidence = np.ones(tracks.shape[:2])
+        confidence[:, 4] = 0
+        with self.assertRaisesRegex(ValueError, "no trustworthy observation"):
+            solve_surface(reference, triangles, tracks, confidence)
+
+        confidence[:] = 1
+        confidence[2:, 8] = 0
+        confidence[np.arange(5), np.arange(5)] = 0
+        self.assertTrue(np.all((confidence >= 0.6).sum(axis=1) >= 6))
+        with self.assertRaisesRegex(ValueError, "continuously visible supporting anchors"):
+            solve_surface(reference, triangles, tracks, confidence)
+
+    def test_interpolated_foldover_fails_at_affected_frame(self):
+        reference, triangles = reference_mesh()
+        tracks = np.stack([reference, reference + [20, 0], reference])
+        confidence = np.ones(tracks.shape[:2])
+        confidence[1, 4] = 0
+        with self.assertRaisesRegex(ValueError, "folds over.*frame 1"):
+            solve_surface(reference, triangles, tracks, confidence)
 
     def test_unreliable_or_collinear_anchors_stop_surface_fitting(self):
         reference, triangles = reference_mesh()
@@ -44,28 +104,28 @@ class SurfaceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "folds over"):
             solve_surface(reference, triangles, reflected[None], np.ones((1, len(reference))))
         with self.assertRaisesRegex(ValueError, "folds over"):
-            inverse_uv(reference, reflected, triangles, (32, 32))
+            inverse_uv(reference, reflected, triangles, (32, 32), confidence=np.ones(len(reference)))
 
     def test_inverse_coordinates_and_foreground_occlusion(self):
         reference, triangles = reference_mesh()
         moved = reference + [5, 7]
-        map_x, map_y, coverage = inverse_uv(reference, moved, triangles, (32, 32))
-        self.assertTrue(coverage[19, 17])
-        self.assertAlmostEqual(float(map_x[19, 17]), 12.0, places=5)
-        self.assertAlmostEqual(float(map_y[19, 17]), 12.0, places=5)
-        self.assertFalse(coverage[0, 0])
+        mapping = inverse_uv(reference, moved, triangles, (32, 32), confidence=np.ones(len(reference)))
+        self.assertTrue(mapping.coverage[19, 17])
+        self.assertAlmostEqual(float(mapping.map_x[19, 17]), 12.0, places=5)
+        self.assertAlmostEqual(float(mapping.map_y[19, 17]), 12.0, places=5)
+        self.assertFalse(mapping.coverage[0, 0])
         frame = np.full((32, 32, 3), [20, 40, 60], dtype=np.uint8)
         artwork = np.zeros((32, 32, 4), dtype=np.uint8)
         cv2.rectangle(artwork, (8, 8), (16, 16), (255, 0, 0, 255), thickness=-1)
         occluder = np.zeros((32, 32), dtype=np.float32)
         occluder[:, 19:] = 1
-        result = composite_surface(frame, artwork, map_x, map_y, coverage, occluder)
+        result = composite_surface(frame, artwork, mapping, occluder)
         np.testing.assert_array_equal(result[19, 17], [255, 0, 0])
         np.testing.assert_array_equal(result[19, 20], frame[19, 20])
         np.testing.assert_array_equal(result[0, 0], frame[0, 0])
         second = artwork.copy()
         second[:, :, [0, 1]] = second[:, :, [1, 0]]
-        replacement = composite_surface(frame, second, map_x, map_y, coverage, occluder)
+        replacement = composite_surface(frame, second, mapping, occluder)
         np.testing.assert_array_equal(replacement[19, 17], [0, 255, 0])
         np.testing.assert_array_equal(replacement[19, 20], frame[19, 20])
 
@@ -73,10 +133,35 @@ class SurfaceTests(unittest.TestCase):
         frame = np.zeros((1, 2, 3), dtype=np.uint8)
         artwork = np.array([[[255, 0, 0, 255], [0, 0, 255, 0]]], dtype=np.uint8)
         original = artwork.copy()
-        result = composite_surface(frame, artwork, np.array([[0.5, 1]], dtype=np.float32), np.zeros((1, 2), dtype=np.float32), np.ones((1, 2), dtype=bool))
+        mapping = SurfaceMap(np.array([[0.5, 1]], dtype=np.float32), np.zeros((1, 2), dtype=np.float32), np.ones((1, 2), dtype=bool), np.ones((1, 2), dtype=np.float32))
+        result = composite_surface(frame, artwork, mapping)
         np.testing.assert_array_equal(result[0, 0], [128, 0, 0])
         np.testing.assert_array_equal(result[0, 1], [0, 0, 0])
         np.testing.assert_array_equal(artwork, original)
+        faded_mapping = SurfaceMap(mapping.map_x, mapping.map_y, mapping.coverage, np.full((1, 2), 0.375, dtype=np.float32))
+        faded = composite_surface(frame, artwork, faded_mapping)
+        np.testing.assert_array_equal(faded[0, 0], [64, 0, 0])
+        np.testing.assert_array_equal(faded[0, 1], [0, 0, 0])
+
+    def test_triangle_confidence_interpolation_protects_source_pixels(self):
+        reference = np.array([[0, 0], [16, 0], [0, 16]], dtype=float)
+        placed = np.array([[4, 4], [28, 4], [4, 20]], dtype=float)
+        triangles = np.array([[0, 1, 2]])
+        mapping = inverse_uv(reference, placed, triangles, (24, 32), confidence=np.array([0.0, 1.0, 0.0]))
+        self.assertAlmostEqual(float(mapping.confidence[8, 13]), 0.375, places=6)
+        self.assertAlmostEqual(float(mapping.confidence[8, 10]), 0.25, places=6)
+        frame = np.full((24, 32, 3), [20, 40, 60], dtype=np.uint8)
+        artwork = np.full((17, 17, 4), [220, 80, 100, 255], dtype=np.uint8)
+        result = composite_surface(frame, artwork, mapping)
+        np.testing.assert_array_equal(result[8, 10], frame[8, 10])
+        np.testing.assert_array_equal(result[8, 13], [120, 60, 80])
+        np.testing.assert_array_equal(result[8, 16], [220, 80, 100])
+        protected = mapping.confidence <= 0.3
+        np.testing.assert_array_equal(result[protected], frame[protected])
+        occlusion = np.zeros((24, 32), dtype=np.float32)
+        occlusion[8, 13] = 1
+        masked = composite_surface(frame, artwork, mapping, occlusion)
+        np.testing.assert_array_equal(masked[8, 13], frame[8, 13])
 
     def test_texture_coordinates_are_independent_of_video_size(self):
         texture = np.zeros((5, 9, 4), dtype=np.uint8)
@@ -86,8 +171,8 @@ class SurfaceTests(unittest.TestCase):
         reference = np.array([[0, 0], [8, 0], [8, 4], [0, 4]], dtype=float)
         placed = np.array([[4, 4], [20, 4], [20, 12], [4, 12]], dtype=float)
         triangles = np.array([[0, 1, 2], [0, 2, 3]])
-        x, y, covered = inverse_uv(reference, placed, triangles, (20, 30))
-        result = composite_surface(source, texture, x, y, covered)
+        mapping = inverse_uv(reference, placed, triangles, (20, 30), confidence=np.ones(len(reference)))
+        result = composite_surface(source, texture, mapping)
         np.testing.assert_array_equal(result[8, 10], [255, 100, 0])
         np.testing.assert_array_equal(result[8, 18], source[8, 18])
         np.testing.assert_array_equal(result[1, 1], source[1, 1])
@@ -99,14 +184,18 @@ class SurfaceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "non-finite"):
             solve_surface(reference, triangles, tracks, np.ones((1, len(reference))))
         with self.assertRaisesRegex(ValueError, "duplicate"):
-            inverse_uv(reference, reference, np.concatenate([triangles, triangles[:1]]), (32, 32))
+            inverse_uv(reference, reference, np.concatenate([triangles, triangles[:1]]), (32, 32), confidence=np.ones(len(reference)))
         with self.assertRaisesRegex(ValueError, "outside"):
-            inverse_uv(reference, reference + [100, 100], triangles, (32, 32))
+            inverse_uv(reference, reference + [100, 100], triangles, (32, 32), confidence=np.ones(len(reference)))
+        with self.assertRaisesRegex(ValueError, "vertex needs"):
+            inverse_uv(reference, reference, triangles, (32, 32), confidence=np.full(len(reference), np.nan))
         frame = np.zeros((32, 32, 3), dtype=np.uint8)
         artwork = np.zeros((32, 32, 4), dtype=np.uint8)
-        x, y, coverage = inverse_uv(reference, reference, triangles, (32, 32))
+        mapping = inverse_uv(reference, reference, triangles, (32, 32), confidence=np.ones(len(reference)))
         with self.assertRaisesRegex(ValueError, "Foreground occlusion"):
-            composite_surface(frame, artwork, x, y, coverage, np.full((32, 32), 255))
+            composite_surface(frame, artwork, mapping, np.full((32, 32), 255))
+        with self.assertRaisesRegex(ValueError, "confidence threshold"):
+            composite_surface(frame, artwork, mapping, confidence_threshold=np.nan)
 
 
 if __name__ == "__main__":

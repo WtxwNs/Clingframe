@@ -88,6 +88,7 @@ def prepare(args: argparse.Namespace) -> None:
         render_started = time.perf_counter()
         rendered = render_frames(
             video, solution.vertices, uv, triangles, rgba, occlusion=occlusion_masks,
+            confidence=solution.confidence,
             progress=lambda current, total: progress("Rendering design", current, total),
         )
         write_video(args.output / "design.mp4", rendered, video.fps, audio_source=args.video)

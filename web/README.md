@@ -4,7 +4,7 @@ Open a compiled Clingframe surface project, replace its design, and export a vid
 
 ## Run
 
-Requires Node.js 20.19+ or 22.12+ and a current desktop browser with WebGL 2, `requestVideoFrameCallback`, Web Audio, and MediaRecorder.
+Requires Node.js 22.12+ and a current desktop browser with WebGL 2, `requestVideoFrameCallback`, and WebCodecs video decoding and encoding.
 
 ```sh
 cd web
@@ -12,15 +12,17 @@ npm ci
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173`. **Try a real surface** opens the included prepared cloth sample with no GPU or model download. Use **Create surface** to prepare your own footage through the local author service on port 8768, or **Open project** to select a compiled `.zip` or `.clingframe` file.
+Open `http://127.0.0.1:5173`. **Try cloth surface** and **Try paper surface** open the included prepared examples with no GPU or model download. Use **Create surface** to prepare your own footage through the local author service on port 8768, or **Open project** to select a compiled `.zip` or `.clingframe` file.
 
-The included sample uses DOT CC0 deforming-cloth footage: 64 frames shown at 12 fps, prepared by TAPNext++ and SAM2.1. It is a technical editing sample, with local tracking drift as the cloth deforms. It does not demonstrate a finished clothing advertisement. Input attribution and preparation details are in the repository's `docs/inputs.md`.
+The examples use DOT CC0 cloth and paper footage: 64 frames each, shown at 12 fps and prepared with TAPNext++ and SAM2.1. Both are labelled technical footage. Local tracking drift can remain, and correction tools preserve manual adjustments. Input attribution and preparation details are in the repository's `docs/inputs.md`.
 
 ## Prepare a video
 
 Start the local author service and install its tracking models using the repository instructions. The Vite server proxies `/api` to `http://127.0.0.1:8768`.
 
-Choose **Create surface**, upload your video, and select a clear reference frame. Click the surface's top-left, top-right, bottom-right, and bottom-left corners; drag any corner to adjust it. Optional positive and negative mask points identify a foreground object or the target surface. With no mask points, the artwork can cover objects in front of the surface.
+Video selection and preparation are enabled only on `localhost`, `127.0.0.1`, or `[::1]` after the local service confirms that its models are ready. A hosted editor displays instructions for starting that local studio. It keeps template editing and export available, and sends no source footage to its hosting provider.
+
+Choose **Create surface**, upload your video, and select a clear reference frame. Click the surface's top-left, top-right, bottom-right, and bottom-left corners; drag any corner to adjust it. The default surface grid has 7 × 7 points. Optional positive and negative mask points identify a foreground object or the target surface. With no mask points, the artwork can cover objects in front of the surface.
 
 Choose **Create surface project** to run preparation. The selection stays fixed during processing. The progress panel supports cancellation; completed projects open directly in the editor. Uploads stay on the local machine. The server accepts constant-frame-rate clips up to 30 seconds and 512 MB, with a 2 GB decoded-video limit. Variable-frame-rate video is rejected; convert it to constant frame rate before uploading.
 
@@ -30,7 +32,7 @@ Choose **Create surface project** to run preparation. The selection stays fixed 
 2. Use **Add text** and **Add artwork** to combine text with PNG, JPEG, or WebP images. Transparent PNGs preserve the surface around the design. The included `public/examples/design.png` is an original Clingframe graphic distributed under the project license.
 3. Select a layer to adjust its placement, scale, rotation, and opacity. Layer controls hide, reorder, or delete individual layers. The top layer in the list appears in front. Blend mode and tracking confidence apply to the entire surface. **Original** shows the source; the mesh button displays the tracked triangles. **Sound on** plays the source audio.
 4. Use **Save project** to download an editable ZIP with the source, tracking, ordered design layers, and images. Reopen that ZIP to continue editing.
-5. Use **Export video** to record the composition at the source resolution with its source audio. The browser chooses a supported WebM or MP4 encoder. Export runs in real time; keep the tab visible. Switching tabs cancels recording.
+5. Use **Export video** to render every source frame at its original resolution and timestamp. Foreground masks and surface geometry use that frame's index. The original encoded audio is preserved when present. The progress indicator counts completed frames, and **Cancel export** stops processing while retaining the editable project.
 
 ## Correct local motion drift
 
@@ -40,7 +42,7 @@ Use the frame buttons or correction-frame chips to navigate. **Undo**, **Redo**,
 
 Saved projects put the corrected result in the standard `surface.json` path declared by the manifest. `surface.original.json` and `motion.json` preserve the original tracking and correction keyframes for later editing. Reopening verifies that the standard surface and correction data agree, so corrections are applied once. Clearing all corrections restores the original tracking file.
 
-Editing and export happen locally in the browser. Import accepts ZIPs up to 512 MB compressed and 768 MB unpacked. A design supports up to 32 layers; image imports are limited to 50 MB and 8192 pixels per side, with 64 megapixels across decoded images. Foreground masks decode during import with progress feedback, then use the same frame index as the tracked surface. The mask cache accepts up to 16 megapixels per frame and 256 MB of compressed mask data. Browser memory and texture limits also apply. Video export depends on the browser encoder and playback performance; it is not an offline frame-by-frame encoder.
+Editing and export happen locally in the browser. Import accepts ZIPs up to 512 MB compressed and 768 MB unpacked. A design supports up to 32 layers; image imports are limited to 50 MB and 8192 pixels per side, with 64 megapixels across decoded images. Foreground masks decode during import with progress feedback, then use the same frame index as the tracked surface. The mask cache accepts up to 16 megapixels per frame and 256 MB of compressed mask data. Browser memory and texture limits also apply. Export uses Mediabunny and WebCodecs to decode, composite, and encode every frame with backpressure. Unsupported source audio or video encoders produce an actionable error; save the project to continue on a compatible browser.
 
 ## Project format
 
@@ -72,4 +74,31 @@ The default tests validate mesh mathematics, frame-indexed mask access, corner o
 python scripts/check-media.py public/examples/cloth.clingframe .cache/mask-contract
 ```
 
-Set `CLINGFRAME_TEST_MASKS` to that output directory to include the actual-mask cache check; this check is explicitly skipped when the directory is not supplied. These file and numerical checks do not verify browser rendering, playback, or audio recording.
+Set `CLINGFRAME_TEST_MASKS` to that output directory to include the actual-mask cache check; this check is explicitly skipped when the directory is not supplied. Browser rendering and encoded output have separate end-to-end checks below.
+
+The application end-to-end suite uses its own headless Chromium and a dedicated local server on port 5174:
+
+```sh
+npm run browser:install
+npm run test:e2e
+```
+
+The browser, temporary profile, and downloaded artifacts stay under the repository's `.cache` directory. The tests open the actual cloth template, edit text and image layers, save and reopen the downloaded ZIP, drag a real mesh vertex, undo the correction, cancel an export, and export an encoded video through the application's frame-by-frame encoder. DOM geometry and actionability checks cover desktop and narrow layouts. Screenshots, browser recordings, and traces are disabled for this test suite.
+
+Inspect the exported file independently with the Python project's media dependencies:
+
+```sh
+python scripts/check-export.py ../.cache/browser-downloads/Cloth-design-DOT-C10-design.mp4 ../.cache/browser-downloads/corrected.clingframe ../.cache/browser-downloads/decoded-video.json --require-design
+```
+
+The checker decodes every frame and audio stream, checks dimensions and timing, and compares visible surface regions against the source at separated times. `browser-run.json` records the actual download filename. `CLINGFRAME_AUDIO_PROJECT` optionally supplies a declared audio calibration template for the encoder's audio test; the included cloth sample has no source audio.
+
+The local-author browser check uses the real DOT cloth video, the checked-in `examples/dot-cloth.surface.json` and mask point, and a running author service with its real models. Set `CLINGFRAME_AUTHOR_VIDEO` to that source video, then run `npm run test:e2e -- author.spec.ts`. It uploads the footage, clicks the four actual corners, prepares a 7 × 7 surface, opens the generated project, and downloads an editable project and rendered video. This check is explicitly skipped when its input is not supplied.
+
+## Record the real demonstration
+
+```sh
+npm run demo:record
+```
+
+This separate command records actual studio operations at their original speed: open cloth, edit text and artwork, play the composition, save and reopen the downloaded project, export the finished video, and edit the paper surface. It writes `.cache/demo/clingframe-studio.webm` at the repository root, alongside the exported composition, editable project, and an action timeline. Preparation and export waits remain in the recording. No subtitles, simulated API responses, or screenshots are added.

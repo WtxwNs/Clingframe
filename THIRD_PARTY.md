@@ -8,15 +8,16 @@ Clingframe's own source uses [Apache-2.0](LICENSE).
 
 | Component | Pinned source revision | Selected weight | Source and weight license |
 | --- | --- | --- | --- |
-| Google DeepMind TAPNext++ / TAPnet | `ceedd60bb9f6c9f7c74796e4445aff6c6ddf7c9b` | `tapnextpp_ckpt.pt`, 2,532,282,370 bytes | Apache-2.0 |
+| Google DeepMind TAPNext++ / TAPnet | `ceedd60bb9f6c9f7c74796e4445aff6c6ddf7c9b` | Default `tapnextpp_ckpt.pt`, 2,532,282,370 bytes; optional `tapnextpp_512.ckpt`, 2,532,283,010 bytes | Apache-2.0 |
 | Meta SAM2.1 | `2b90b9f5ceec907a1c18123530e92e794ad901a4` | `sam2.1_hiera_small.pt`, 184,416,285 bytes | Apache-2.0 |
 
 The [official TAPnet README](https://raw.githubusercontent.com/google-deepmind/tapnet/main/README.md)
 explicitly assigns Apache-2.0 to its listed pretrained checkpoints, including
 TAPNext++. Its copyright notice is **Copyright 2022–2026 Google LLC**. Its
 checkpoint table links `tapnextpp_ckpt.pt` from `dm-tapnet` and identifies the
-256 × 256 model. Clingframe's tested adapter uses `input_resolution=256`; its
-reported timings, trajectories and bundled example use this checkpoint.
+256 × 256 model. Clingframe defaults to `input_resolution=256`. Both the 256 and
+512 checkpoints have completed the actual cloth and paper preparation paths;
+their results differ by input. The bundled cloth example uses the 256 model.
 
 The [official SAM2 README](https://raw.githubusercontent.com/facebookresearch/sam2/main/README.md)
 identifies the SAM2.1 checkpoints and their Apache-2.0 license. The installed SAM2
@@ -27,6 +28,7 @@ and disables the corresponding postprocessing in the predictor.
 Official weight downloads:
 
 - [TAPNext++ checkpoint used by Clingframe](https://storage.googleapis.com/dm-tapnet/tapnextpp/tapnextpp_ckpt.pt)
+- [TAPNext++ optional 512 checkpoint](https://storage.googleapis.com/gresearch/tapnextpp/tapnextpp_512.ckpt)
 - [SAM2.1 Hiera small checkpoint](https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_small.pt)
 
 Weights are downloaded into the ignored `.cache/models` directory. They are not
@@ -36,22 +38,22 @@ original license files remain part of those installed distributions.
 
 ## Included example footage
 
-`web/public/examples/cloth.clingframe` contains a derived video from **Deformable
-Object Tracking Dataset (DOT)**, sequence C10, camera cam001, normal-light frames
-450–513. Source imagery and published correspondence data are supplied under
+`web/public/examples/cloth.clingframe` and `paper.clingframe` contain derived
+videos from **Deformable Object Tracking Dataset (DOT)**, sequences C10 and P01,
+camera cam001, normal-light frames 450–513. Source imagery and published correspondence data are supplied under
 **CC0-1.0** by the [George Mason University Dataverse record](https://doi.org/10.13021/ORC2020/XXLVXM).
 
 Dataset authors: **Xinyuan Li, Yu Guo, Yubei Tu, Yu Ji, Yanchen Liu, Jinwei Ye and
 Changxi Zheng**. Associated work: *Textureless Deformable Object Tracking with
 Invisible Markers*, ICCP 2024.
 
-The example's source frames were encoded as a 12 fps H.264 demonstration video.
+Each example's source frames were encoded as a 12 fps H.264 demonstration video.
 TAPNext++ generated its 49-point temporal mesh and SAM2.1 generated its visibility
-mask. The model files are absent from the template. The playback rate describes
+mask. Temporal interpolation fills unavailable mesh observations. The model files are absent from the template. The playback rate describes
 the demonstration timeline; the original acquisition frame rate has not been
 confirmed. Processing and annotation details appear in [docs/inputs.md](docs/inputs.md).
 
-The optional acquisition script also downloads the RoboTAP stencil demonstration
+The RoboTAP stencil demonstration was downloaded for local media checks
 into `.cache/inputs`. The [TAPnet license statement](https://raw.githubusercontent.com/google-deepmind/tapnet/main/README.md)
 identifies RoboTAP videos as **CC BY 4.0**. Attribution: **Google DeepMind and the
 RoboTAP authors**, *RoboTAP: Tracking Arbitrary Points for Few-Shot Visual
@@ -126,8 +128,18 @@ read from `web/node_modules` and are represented in `web/package-lock.json`.
 | ml-array-min | 2.0.0 | Copyright (c) 2017 mljs | MIT |
 | ml-array-max | 2.0.0 | Copyright (c) 2017 ml.js | MIT |
 
+The build also includes **Mediabunny 1.66.2**, Copyright (c) 2026-present,
+Vanilagy and contributors, under **MPL-2.0**. Clingframe uses its unmodified
+package to decode and encode timestamped video frames and reuse encoded audio.
+Its source is available in the [published npm source package](https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.2.tgz)
+and the [corresponding upstream revision](https://github.com/Vanilagy/mediabunny/tree/1f09bdd456b6e238fc53d1fa32b23bc9c49edacb).
+The complete license is included in `web/public/licenses/mediabunny-MPL-2.0.txt`
+and the built editor's `licenses/mediabunny-MPL-2.0.txt`. Mediabunny's source
+retains its MPL terms and copyright notices. The separately authored Clingframe
+files retain the project's Apache-2.0 license.
+
 The following MIT license text applies to each package and its corresponding
-copyright notice above. Retain these notices with distributions of the browser
+copyright notice in the MIT table above. Retain these notices with distributions of the browser
 bundle that include this code.
 
 > Permission is hereby granted, free of charge, to any person obtaining a copy

@@ -122,10 +122,16 @@ export class SurfaceRenderer {
 
   render(video: HTMLVideoElement, state: EditorState, occlusion?: MaskFrames, grid = false, original = false, frameTime = video.currentTime) {
     if (!this.project || video.readyState < 2) return;
+    this.renderFrame(video, frameAt(frameTime, this.project.manifest), state, occlusion, grid, original);
+  }
+
+  renderFrame(source: TexImageSource, frame: number, state: EditorState, occlusion?: MaskFrames, grid = false, original = false) {
+    if (!this.project) throw new Error('Open a surface project before rendering a frame.');
+    if (!Number.isInteger(frame) || frame < 0 || frame >= this.project.manifest.frame_count) throw new Error(`Frame ${frame} is outside this surface project.`);
     const gl = this.gl;
     if (gl.isContextLost()) throw new Error('The graphics context was lost. Reload the editor and reopen your saved project.');
     const { width, height } = this.project.manifest;
-    this.upload(0, video);
+    this.upload(0, source);
     gl.useProgram(this.program);
     gl.uniform2f(this.uniforms.resolution, width, height);
     gl.uniform1i(this.uniforms.mode, 0);
@@ -133,7 +139,6 @@ export class SurfaceRenderer {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 0, 0, 1, width, 0, 1, 0, 1, 0, height, 0, 1, 1, width, height, 1, 1, 1]), gl.DYNAMIC_DRAW);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     if (original) return;
-    const frame = frameAt(frameTime, this.project.manifest);
     if (occlusion) {
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.textures[2]);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
