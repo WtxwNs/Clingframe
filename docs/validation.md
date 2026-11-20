@@ -141,6 +141,18 @@ within the surface. Both saved projects contain a decodable 768 × 768 PNG.
 The [standalone reproduction commands](../web/README.md#check) build and exercise
 this actual distribution separately from the HTTP editor.
 
+After publication, an independent agent anonymously downloaded the actual
+[`v0.1.0-alpha.1` HTML attachment](https://github.com/WtxwNs/Clingframe/releases/download/v0.1.0-alpha.1/Clingframe.html)
+from GitHub (HTTP 200, 3,501,915 bytes). It installed separate frontend test
+dependencies and Chromium, then ran the file-protocol workflow using only that
+downloaded HTML. Both real exports again retained all 64 frames, exact nominal
+timestamps and visible design changes, with zero HTTP requests and page errors.
+The 44,852-byte downloaded license notice matched the full application license
+and all seven runtime dependency licenses and versions. The public static ZIP
+and Python wheel also matched the locally verified packages byte for byte.
+These are independent agent delivery checks on the same Windows machine;
+external user adoption and other-machine compatibility remain unverified.
+
 ## Local service and failure cases
 
 Real HTTP requests have exercised source upload, model preparation, concurrent

@@ -46,18 +46,28 @@ services are not authorized. The previous ScadLatch project remains preserved.
   docs/media. Its eight-second animated preview is 422 KB. No visual inspection
   tools were used to certify appearance.
 
-## Current release work
+## Published release
 
 English README, Chinese quick start, installation instructions, reproduction,
 source licenses and contribution guide are prepared. Browser dependencies
 include unmodified Mediabunny under MPL-2.0, with its full license and source
 location included. GitHub checks and Pages deployment workflow are prepared.
-The public repository is https://github.com/WtxwNs/Clingframe.
+The public repository is https://github.com/WtxwNs/Clingframe. Alpha release
+`v0.1.0-alpha.1` was published on 20 November 2026 at 15:27:50 UTC from commit
+`b3da378af54ce2854fcb158ce4679605a483a040`:
+https://github.com/WtxwNs/Clingframe/releases/tag/v0.1.0-alpha.1.
 GitHub-hosted Actions could not start on the publishing account; remote CI and
 Pages deployment remain unavailable. Local checks and the public source were
-verified. Release files include the directly opened single-HTML editor, static
-hosting ZIP, Python wheel and actual demonstration. Public attachment download
-and execution are the remaining distribution checks.
+verified. Release attachments are the directly opened HTML (3,501,915 bytes),
+static hosting ZIP (2,219,525 bytes), Python wheel (36,090 bytes) and actual
+demonstration (9,313,047 bytes). The public ZIP and wheel have been downloaded;
+their bytes match the locally verified packages and every archive member
+passes integrity checking. An independent agent anonymously downloaded the
+public HTML attachment (HTTP 200), opened it in an isolated Chromium and
+completed both template workflows. Both actual exports decoded to 64 H.264
+frames with zero nominal timestamp error and checked design changes. There
+were zero HTTP requests during application use and zero page errors. The
+downloaded notices matched the full application and seven runtime licenses.
 
 The actual development environment is Windows, Node 24.18.0, Python 3.12.13,
 PyTorch 2.9.1+cu128 and RTX 5090 Laptop GPU (24,463 MiB VRAM). Models and working
@@ -70,10 +80,12 @@ licensed Cooper Hewitt garment input has been obtained from the official
 YouTube source and decoded. Its continuous 10–14 second interval contains
 120 frames at the original 30000/1001 fps, resized to 960 × 540. Surface
 preparation and placement quality on that input have not been established.
-Do not label the DOT examples as ordinary clothing footage.
 
-Next: publish the authorized GitHub release artifacts, verify the actual public
-download and execution, and continue
-with permitted practical footage and incoming GitHub feedback. Independent
+At the initial post-publication check, GitHub reported zero stars, forks and
+issues. Traffic data also reported zero; the new repository has no meaningful
+observation window yet. Internal attachment downloads are delivery checks and
+cannot establish adoption. No community announcement or direct outreach was sent.
+
+Next: address permitted practical footage and incoming GitHub feedback. Independent
 user use, repeat use, third-party integration and release-day impact all remain
 unverified. Engineering acceptance does not establish those outcomes.
