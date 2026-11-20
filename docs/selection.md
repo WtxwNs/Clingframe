@@ -36,7 +36,7 @@ The discussions establish recurring creative tasks and workflow friction. They d
 
 [SAM2.1](https://raw.githubusercontent.com/facebookresearch/sam2/main/README.md) provides point-prompted video segmentation and independent per-object inference. Its official README explicitly licenses the model checkpoints, model code and demo code under Apache-2.0. SAM2.1 is a mature component, released in September 2024. Additional library notices and any reused source files retain their own licenses.
 
-The selected implementation uses TAPNext++ and SAM2.1 with NumPy, SciPy and OpenCV. Model preparation and full-resolution rendering must fit the actual available GPU. The reported 24 GB laptop GPU is an engineering resource; throughput and peak memory for Clingframe require measurement. Sequential model execution and reusable motion data avoid requiring model inference for every artwork variation.
+The implementation uses TAPNext++ and SAM2.1 with NumPy, SciPy and OpenCV. Actual complete preparation, rendering and memory results on the available 24 GB laptop GPU are recorded in [validation.md](validation.md). Minimum VRAM and other-GPU operation remain unverified. Sequential model execution and reusable motion data avoid requiring model inference for every artwork variation.
 
 ## A sixty-second demonstration
 

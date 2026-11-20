@@ -26,7 +26,7 @@ Clingframe 把真实视频中的运动表面制作成可编辑模板。你可以
 
 ## 制作自己的模板
 
-作者服务使用本地 NVIDIA CUDA GPU。已验证的环境为 Python 3.12.13、PyTorch 2.9.1+cu128，以及具有 24 GB 显存的 RTX 5090 Laptop GPU。最低显存要求尚未确定。
+作者服务使用本地 NVIDIA CUDA GPU。已验证的环境为 Python 3.12.13、PyTorch 2.9.1+cu128，以及具有 24 GB 显存的 RTX 5090 Laptop GPU。默认模型完整处理内置 64 帧布料示例时，PyTorch 显存分配峰值为 1.60 GiB，保留峰值为 2.00 GiB；这些数据不包含 CUDA 上下文、驱动和其他应用的占用。最低显存要求以及更小显存设备上的运行情况尚未确定。[测量范围](validation.md#preparation-memory)。
 
 默认模型权重合计约 2.72 GB，Python 和其他依赖还需要额外下载。完整安装、官方权重下载与启动命令见[作者指南](authoring.md)。安装完成后，在仓库根目录执行：
 

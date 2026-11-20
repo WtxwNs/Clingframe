@@ -3,7 +3,12 @@
 Clingframe prepares motion and visibility locally with TAPNext++ and SAM2.1.
 The author service needs an NVIDIA CUDA GPU. The verified environment is
 Windows, Python 3.12.13, PyTorch 2.9.1+cu128 and an RTX 5090 Laptop GPU with
-24 GB VRAM. A minimum VRAM requirement has not been established.
+24 GB VRAM. In a complete run on the included 64-frame cloth example, PyTorch
+peaked at **1.60 GiB allocated** and **2.00 GiB reserved** with the default
+tracking model and SAM2.1 small. These allocator figures exclude CUDA context,
+driver and other application memory. They describe that clip; a minimum VRAM
+requirement and operation on smaller GPUs have not been established.
+[Measurement scope](validation.md#preparation-memory).
 
 ## Install
 

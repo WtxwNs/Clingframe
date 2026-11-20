@@ -48,6 +48,35 @@ For paper, use `dot-paper-P01-cam001.mp4`, its matching annotations, and
 output directory. The checks decode the actual video, validate every triangle,
 confirm visible artwork changes and measure protected-pixel differences.
 
+## Preparation memory
+
+One complete preparation of the same 64-frame cloth input, 1224 × 1024 pixels
+and 49 query points, used the default 256 tracking model and SAM2.1 small.
+The source and visibility outputs both decoded to all 64 expected frames.
+
+| Measurement | Recorded value |
+| --- | ---: |
+| Process PyTorch peak allocated | 1,718,192,640 bytes / 1.600 GiB |
+| Process PyTorch peak reserved | 2,143,289,344 bytes / 1.996 GiB |
+| Whole-device sampled baseline after CUDA initialization | 4,180 MiB |
+| Whole-device sampled maximum | 6,276 MiB |
+
+The measurement initializes CUDA, synchronizes, resets PyTorch peak statistics,
+calls the actual `clingframe.cli.prepare` function, synchronizes again and reads
+`torch.cuda.max_memory_allocated()` and `torch.cuda.max_memory_reserved()`.
+Its inputs and model paths match the preparation command above, with `--frames 64`
+and without the optional artwork render. No tracking or masking outputs are
+substituted. The resulting template preparation time was 13.04 seconds.
+
+Whole-device memory comes from 52 `nvidia-smi --query-gpu=memory.used
+--format=csv,noheader,nounits` samples, with a requested 200 ms interval plus
+command execution time. These samples include other processes and driver
+allocations and can miss short peaks. Their baseline difference cannot establish
+exact process consumption. The PyTorch figures also exclude CUDA context and
+other allocations outside its allocator. These measurements describe this
+input on the tested 24 GB GPU; minimum VRAM and smaller-GPU compatibility remain
+unverified.
+
 ## Motion error and scope
 
 Published DOT point displacements are interpolated with SciPy's

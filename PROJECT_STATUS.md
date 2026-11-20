@@ -18,6 +18,10 @@ services are not authorized. The previous ScadLatch project remains preserved.
 - Actual TAPNext++/SAM2.1 preparation on cloth and paper, both model resolutions.
 - Current 256-model complete paths: cloth 13.23 s preparation / 19.71 s including
   native render; paper 13.42 s / 20.55 s. Timings exclude input decoding/downloads.
+- One complete 64-frame cloth preparation measured 1.600 GiB peak PyTorch
+  allocation and 1.996 GiB peak reservation. Device-wide sampled use reached
+  6,276 MiB from a 4,180 MiB baseline that includes other applications. Minimum
+  VRAM and smaller-GPU operation remain unverified.
 - Mean mesh interpolation error: cloth 3.361 px, paper 2.376 px. Full exclusions,
   maximum errors and fitting tradeoffs are in docs/validation.md.
 - Reliable observations remain unchanged; bounded invisible intervals use PCHIP.
@@ -85,6 +89,12 @@ At the initial post-publication check, GitHub reported zero stars, forks and
 issues. Traffic data also reported zero; the new repository has no meaningful
 observation window yet. Internal attachment downloads are delivery checks and
 cannot establish adoption. No community announcement or direct outreach was sent.
+
+The immediate product requirement is a useful ordinary-footage composition with
+an identified target surface, intentional artwork placement and an assessment
+of tracking, occlusion and finished appearance. Source acquisition is complete;
+that creative assessment remains outstanding. Further packaging work cannot
+establish this result.
 
 Next: address permitted practical footage and incoming GitHub feedback. Independent
 user use, repeat use, third-party integration and release-day impact all remain
