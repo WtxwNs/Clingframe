@@ -37,6 +37,8 @@ jobs:
         run: npm --prefix web test
       - name: Build browser
         run: npm --prefix web run build
+      - name: Build directly opened editor
+        run: npm --prefix web run build:standalone
 
   pages:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

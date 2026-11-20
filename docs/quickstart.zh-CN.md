@@ -4,21 +4,15 @@ Clingframe 把真实视频中的运动表面制作成可编辑模板。你可以
 
 ## 使用真实模板
 
-准备 Node.js 22.12 或更新版本，在仓库根目录执行：
+下载 [Clingframe.html](https://github.com/WtxwNs/Clingframe/releases/download/v0.1.0-alpha.1/Clingframe.html)（约 3.50 MB），通过当前版本的桌面 Chrome 或 Edge 打开，选择 **Try cloth surface** 或 **Try paper surface**。这个文件包含编辑器、两个真实模板、示例图片和完整许可说明。
 
-```text
-cd web
-npm ci
-npm run dev
-```
-
-打开 **http://127.0.0.1:5173**，选择 **Try cloth surface** 或 **Try paper surface**。
-
-1. 修改文字，或者添加自己的图片。可以使用项目提供的 [design.png](../web/public/examples/design.png)。
+1. 修改文字，选择 **Add sample artwork** 添加示例图片，或者添加自己的图片。
 2. 播放视频，调整各个图层的位置、缩放、旋转、透明度和顺序。
 3. 选择 **Export video** 导出成片，或者选择 **Save project** 保存可编辑项目，供其他人继续创作。
 
-这条路径无需账号、Python、模型下载或推理 GPU。项目文件和图片在浏览器内部处理。浏览器需要支持 WebGL 2 和 WebCodecs 视频编码；已经在 Windows 上的 Chromium 中实际检查导出。
+这条路径无需账号、安装、网页服务或模型下载。项目文件和图片在浏览器内部处理。已经通过实际操作确认：直接打开 HTML 后，两个模板均可完成编辑、保存、重新打开和导出，期间没有 HTTP 请求。浏览器需要支持 WebGL 2 和 WebCodecs 视频编码；实际检查环境为 Windows 上的 Chromium。
+
+需要从源码运行时，安装 Node.js 22.12 或更新版本，在仓库根目录执行 `npm --prefix web ci` 和 `npm --prefix web run dev`，然后打开 **http://127.0.0.1:5173**。[发布页面](https://github.com/WtxwNs/Clingframe/releases/tag/v0.1.0-alpha.1)还提供用于 HTTP/HTTPS 托管的静态文件和 Python 安装包。
 
 两个示例包含 CC0 DOT 数据集中的真实布料和纸张视频，每段为 64 帧、1224×1024，展示速度为 12 fps、约 5.33 秒。原始相机采集帧率尚未确认，12 fps 是明确设置的展示速度。布料模板约 706 KB，纸张模板约 1.23 MB；两者属于技术验证素材。[来源与获取方法](inputs.md)。
 

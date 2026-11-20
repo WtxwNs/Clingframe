@@ -21,10 +21,18 @@ ordinary clothing, packaging and hand occlusion remains unverified. Blur,
 weak texture and large folds can require correction or prevent preparation.
 Independent user adoption has not been established.
 
-Source and a standalone static browser bundle are prepared for GitHub release.
-The browser bundle must be served over HTTP localhost or HTTPS; opening
-`index.html` through `file://` is unsupported. The Python package uses separately
-installed dependencies and model downloads described in the authoring guide.
+Download **Clingframe.html** from the GitHub release and open it in a current
+desktop Chrome or Edge. This single file includes the application, both real
+templates, sample artwork and complete license notices. Actual file-protocol
+checks completed editing, saving/reopening and full video export for both
+templates with zero HTTP requests. Independent decoding confirmed 64 frames,
+1224 × 1024 resolution and exact nominal video timestamps for each export.
+
+The release also includes a static browser ZIP for HTTP localhost or HTTPS
+hosting, a Python wheel and the actual demonstration recording. The Python
+package uses separately installed dependencies and model downloads described
+in the authoring guide. GitHub-hosted CI and the hosted preview are currently
+unavailable; local execution and independent reproduction are documented.
 
 Source: Apache-2.0. Model code/weights, DOT footage and browser dependencies keep
 their own licenses. Distributed browser notices include Mediabunny's MPL-2.0

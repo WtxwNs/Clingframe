@@ -35,7 +35,13 @@ services are not authorized. The previous ScadLatch project remains preserved.
 - Nineteen Python checks pass. Browser numerical tests pass including the real
   decoded mask contract when explicitly supplied. Production builds pass.
 - A separate fresh Python environment reproduced model execution on the same
-  Windows machine. Independent clean frontend reproduction is being refreshed.
+  Windows machine. An independent clean frontend copy completed npm installation,
+  20 numerical checks, build, actual browser editing/persistence/export and
+  independent 64-frame output decoding using the public instructions.
+- Directly opened 3.50 MB HTML includes the app, real templates, artwork and
+  full licenses. Isolated file-protocol operation completes both template
+  workflows with zero HTTP requests. Independently decoded exports contain
+  all 64 frames with exact nominal timestamps and checked design changes.
 - Actual 41.88-second demonstration, editable design and video export are in
   docs/media. Its eight-second animated preview is 422 KB. No visual inspection
   tools were used to certify appearance.
@@ -46,7 +52,12 @@ English README, Chinese quick start, installation instructions, reproduction,
 source licenses and contribution guide are prepared. Browser dependencies
 include unmodified Mediabunny under MPL-2.0, with its full license and source
 location included. GitHub checks and Pages deployment workflow are prepared.
-Public repository, release artifacts and hosted entry point are not yet verified.
+The public repository is https://github.com/WtxwNs/Clingframe.
+GitHub-hosted Actions could not start on the publishing account; remote CI and
+Pages deployment remain unavailable. Local checks and the public source were
+verified. Release files include the directly opened single-HTML editor, static
+hosting ZIP, Python wheel and actual demonstration. Public attachment download
+and execution are the remaining distribution checks.
 
 The actual development environment is Windows, Node 24.18.0, Python 3.12.13,
 PyTorch 2.9.1+cu128 and RTX 5090 Laptop GPU (24,463 MiB VRAM). Models and working
@@ -61,8 +72,8 @@ YouTube source and decoded. Its continuous 10–14 second interval contains
 preparation and placement quality on that input have not been established.
 Do not label the DOT examples as ordinary clothing footage.
 
-Next: complete clean release reproduction, publish the authorized GitHub source,
-artifacts and static editor, verify the actual public entry point, and continue
+Next: publish the authorized GitHub release artifacts, verify the actual public
+download and execution, and continue
 with permitted practical footage and incoming GitHub feedback. Independent
 user use, repeat use, third-party integration and release-day impact all remain
 unverified. Engineering acceptance does not establish those outcomes.

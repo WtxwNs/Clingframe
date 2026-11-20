@@ -11,6 +11,15 @@ inspected dependency versions appear in [THIRD_PARTY.md](../THIRD_PARTY.md).
 A freshly created project virtual environment completed real model processing
 on this machine. This does not establish reproduction on another machine.
 
+A separate agent copied only the distributed frontend, installed its declared
+dependencies, ran all 20 numerical checks against cloth and paper, and built the
+application. It then installed a separate Chromium and completed actual layer
+editing, save/reopen, correction, cancellation and export. The downloaded output
+independently decoded to 64 H.264 frames with exact nominal video timestamps.
+The optional author/audio cases were exercised separately with their declared
+inputs. GitHub-hosted CI has not run; the publishing account's Actions jobs
+could not start.
+
 ## Actual preparation
 
 Both inputs use 64 consecutive source frames, 1224 × 1024, with a 49-point mesh
@@ -114,6 +123,23 @@ Run the browser checks and independent decoder using [web/README.md](../web/READ
 The actual export path uses Mediabunny and WebCodecs with timestamped frames.
 DOM geometry checks cover widths 1920, 1440, 1366, 1024, 768 and 390 pixels.
 No visual inspection was used to certify appearance.
+
+## Directly opened distribution
+
+The single-file build embeds the application, two actual templates, sample PNG
+and full runtime license notices in `Clingframe.html` (3,501,915 bytes). An
+isolated Chromium opens a copy of only that file through `file://`, with no
+server or security bypass flags. Both cloth and paper complete editing,
+saving/reopening and video export. The license viewer and downloaded notice
+file also pass. The request record contains zero HTTP requests and no page
+errors.
+
+Independent PyAV decoding confirms 64/64 H.264 frames, 1224 × 1024 resolution,
+5.333333-second duration and zero nominal timestamp error for both videos.
+Separated samples at frames 16, 32 and 48 confirm visible artwork changes
+within the surface. Both saved projects contain a decodable 768 × 768 PNG.
+The [standalone reproduction commands](../web/README.md#check) build and exercise
+this actual distribution separately from the HTTP editor.
 
 ## Local service and failure cases
 

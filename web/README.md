@@ -2,6 +2,14 @@
 
 Open a compiled Clingframe surface project, replace its design, and export a video with the artwork following the tracked surface. Design changes reuse the project's existing tracking data.
 
+## Open the standalone studio
+
+Download `Clingframe.html` from the GitHub release and open it in a current desktop Chrome or Edge. The single file contains the application, the real cloth and paper templates, and the original sample artwork. It runs directly from `file://`; Node.js, Python, a web server, and model downloads are unnecessary for editing these templates.
+
+Choose **Try cloth surface** or **Try paper surface**, edit the text, and use **Add sample artwork** or your own image. **Save project** downloads an editable project; **Export video** encodes every source frame. The **Licenses** button opens the complete bundled notices and can save them as a text file. The brand link returns to the same HTML file. Preparing new footage uses the local author studio described below.
+
+The standalone workflow has been exercised in isolated Chromium with no server, security bypass flags, or HTTP requests. The browser still needs its WebGL 2 and WebCodecs features enabled.
+
 ## Run
 
 Requires Node.js 22.12+ and a current desktop browser with WebGL 2, `requestVideoFrameCallback`, and WebCodecs video decoding and encoding.
@@ -85,6 +93,15 @@ npm run test:e2e
 
 The browser, temporary profile, and downloaded artifacts stay under the repository's `.cache` directory. The tests open the actual cloth template, edit text and image layers, save and reopen the downloaded ZIP, drag a real mesh vertex, undo the correction, cancel an export, and export an encoded video through the application's frame-by-frame encoder. DOM geometry and actionability checks cover desktop and narrow layouts. Screenshots, browser recordings, and traces are disabled for this test suite.
 
+Build and check the single-file distribution separately:
+
+```sh
+npm run build:standalone
+npm run test:standalone
+```
+
+The build writes `../.cache/standalone/Clingframe.html`. Vite and `vite-plugin-singlefile` inline the application and embedded examples without changing the normal `dist` build. The test copies only that HTML into an isolated directory, opens it through `file://`, edits both real templates, saves and reopens each downloaded project, exports both videos, and checks the bundled license download. Actual outputs and the network-request record are stored in `../.cache/standalone-downloads`.
+
 Inspect the exported file independently with the Python project's media dependencies:
 
 ```sh
@@ -92,6 +109,27 @@ python scripts/check-export.py ../.cache/browser-downloads/Cloth-design-DOT-C10-
 ```
 
 The checker decodes every frame and audio stream, checks dimensions and timing, and compares visible surface regions against the source at separated times. `browser-run.json` records the actual download filename. `CLINGFRAME_AUDIO_PROJECT` optionally supplies a declared audio calibration template for the encoder's audio test; the included cloth sample has no source audio.
+
+Generate the declared mathematical audio calibration over the real cloth footage
+from the repository root, with the Python environment active:
+
+```sh
+python web/scripts/create-audio-calibration.py web/public/examples/cloth.clingframe .cache/audio-calibration zero-aac
+python web/scripts/create-audio-calibration.py web/public/examples/cloth.clingframe .cache/audio-calibration offset-aac
+python web/scripts/create-audio-calibration.py web/public/examples/cloth.clingframe .cache/audio-calibration opus
+```
+
+The helper preserves and checks every source video's decoded pixel, writes each
+mode's project and calibration JSON, and refuses to overwrite existing outputs.
+Open a generated project in the editor, add a design, export it, then check the
+actual downloaded file with its matching calibration:
+
+```sh
+python web/scripts/check-export.py .cache/my-offset-export.mp4 .cache/audio-calibration/offset-aac.clingframe .cache/audio-calibration/offset-aac-export-check.json --calibration .cache/audio-calibration/offset-aac.json --require-design
+```
+
+Replace the first path with the actual download. These signals check frequency,
+channel separation and timing; speech and music quality are outside this check.
 
 The local-author browser check uses the real DOT cloth video, the checked-in `examples/dot-cloth.surface.json` and mask point, and a running author service with its real models. Set `CLINGFRAME_AUTHOR_VIDEO` to that source video, then run `npm run test:e2e -- author.spec.ts`. It uploads the footage, clicks the four actual corners, prepares a 7 × 7 surface, opens the generated project, and downloads an editable project and rendered video. This check is explicitly skipped when its input is not supplied.
 

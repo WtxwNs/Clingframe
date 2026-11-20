@@ -22,25 +22,26 @@ layers together in one `.clingframe` file.
 
 ## Try it with real footage
 
-From the repository root, with **Node.js 22.12+** installed:
+**[Download Clingframe.html](https://github.com/WtxwNs/Clingframe/releases/download/v0.1.0-alpha.1/Clingframe.html)**
+(3.50 MB), then open it in a current desktop Chrome or Edge. Choose a real cloth
+or paper template. The application, both templates, artwork and licenses are
+contained in that one file.
 
-```text
-cd web
-npm ci
-npm run dev
-```
-
-Open **http://127.0.0.1:5173** and choose a real cloth or paper template.
-
-1. Change the text or add your own image. The included [design.png](web/public/examples/design.png)
-   is ready to use.
+1. Change the text, choose **Add sample artwork**, or add your own image.
 2. Play the video. Adjust each layer's position, size, rotation, opacity and order.
 3. Select **Export video** for a finished video, or save the project so someone
    else can change the design and reuse the motion.
 
-This route needs **no account, Python, model download or inference GPU**. Opened
-projects and artwork stay in your browser. Use a browser with WebGL 2 and
-WebCodecs encoding support; actual export has been checked in Chromium on Windows.
+This route needs **no account, installation, web server or model download**.
+Opened projects and artwork stay in your browser. Both included templates have
+been edited, saved, reopened and exported directly from the downloaded HTML,
+with zero HTTP requests. The browser needs WebGL 2 and WebCodecs encoding
+support; actual export has been checked in Chromium on Windows.
+
+To run from source with **Node.js 22.12+**, execute `npm --prefix web ci` and
+`npm --prefix web run dev`, then open **http://127.0.0.1:5173**.
+The [release](https://github.com/WtxwNs/Clingframe/releases/tag/v0.1.0-alpha.1)
+also contains a static bundle for HTTP/HTTPS hosting and the Python package.
 
 The examples contain actual camera footage from the CC0 DOT dataset. Both are
 64 frames at 1224 × 1024, played at 12 fps. The original camera capture rate is

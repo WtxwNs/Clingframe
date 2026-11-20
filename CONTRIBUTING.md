@@ -23,9 +23,10 @@ and independent exported-video decoding. Use those checks when changing media,
 rendering, project persistence or editor interactions. A successful download
 alone does not establish a valid export.
 
-CI runs CPU geometry/media checks, decodes the included template, checks editable
-project data and builds the browser. Model inference and browser codec checks
-have separate hardware requirements and recorded commands.
+The CI workflow defines CPU geometry/media checks, template decoding, editable
+project checks and browser builds. GitHub-hosted jobs have not started on the
+publishing account. These checks have run locally; model inference and browser
+codec checks have separate hardware requirements and recorded commands.
 
 ## Report a problem
 

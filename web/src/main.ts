@@ -5,6 +5,7 @@ import { exportProjectVideo } from './export';
 import { decodeMasks, type MaskFrames } from './masks';
 import { mountAuthor } from './author';
 import { mountMotion, type MotionUi } from './motion-ui';
+import { distribution, exampleUrl } from './distribution';
 
 const icons = {
   play: '<svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg>',
@@ -129,6 +130,8 @@ function setBusy(value: boolean, message = 'Opening your project') {
   for (const id of ['save-project', 'export-video', 'text-tab', 'image-tab', 'play', 'show-grid', 'compare', 'loop', 'sound']) element<HTMLButtonElement>(id).disabled = value || !project;
   for (const id of ['open-project', 'empty-open', 'create-surface', 'empty-create', 'try-surface', 'try-paper-surface']) element<HTMLButtonElement>(id).disabled = value;
   seek.disabled = value || !project;
+  const sampleArtwork = document.getElementById('sample-artwork') as HTMLButtonElement | null;
+  if (sampleArtwork) sampleArtwork.disabled = value || !project;
   element('loading-state').hidden = !value || exporting;
   element('loading-message').textContent = message;
 }
@@ -502,7 +505,7 @@ for (const [id, name, label] of [['try-surface', 'cloth', 'Try cloth surface'], 
       setBusy(true, `Opening the real ${name} sample`);
       let file: File;
       try {
-        const response = await fetch(`${import.meta.env.BASE_URL}examples/${name}.clingframe`);
+        const response = await fetch(exampleUrl(name));
         if (!response.ok) throw new Error(`The example project could not load (${response.status}). Check that the public examples folder is included in this installation.`);
         file = new File([await response.blob()], `${name}.clingframe`, { type: 'application/zip' });
       } finally { setBusy(false); }
@@ -514,6 +517,37 @@ const sampleDetails = document.createElement('details');
 sampleDetails.className = 'sample-details';
 sampleDetails.innerHTML = '<summary>About the real samples</summary><p>DOT CC0 cloth and paper footage, prepared with TAPNext++ and SAM2.1. These technical samples demonstrate editable moving surfaces. Local tracking drift can remain; motion correction tools preserve your adjustments in the project.</p>';
 element('empty-state').append(sampleDetails);
+if (distribution.assets) {
+  document.querySelector<HTMLAnchorElement>('.brand')!.href = location.href.split('#')[0];
+  const sampleArtwork = document.createElement('button');
+  sampleArtwork.id = 'sample-artwork'; sampleArtwork.className = 'quiet-button sample-artwork';
+  sampleArtwork.textContent = 'Add sample artwork'; sampleArtwork.disabled = true;
+  element('image-tab').after(sampleArtwork);
+  sampleArtwork.addEventListener('click', () => {
+    void (async () => {
+      if (busy || !project) return;
+      const response = await fetch(exampleUrl('design'));
+      if (!response.ok) throw new Error('The bundled artwork could not be opened.');
+      artworkTarget = undefined;
+      await importArtwork(new File([await response.blob()], 'design.png', { type: 'image/png' }));
+    })().catch(report);
+  });
+}
+if (distribution.notices) {
+  const licenseButton = document.createElement('button');
+  licenseButton.className = 'text-button'; licenseButton.textContent = 'Licenses';
+  document.querySelector('.stage-footer')!.append(licenseButton);
+  const dialog = document.createElement('dialog'); dialog.className = 'license-dialog';
+  const heading = document.createElement('h2'); heading.textContent = 'Source and licenses';
+  const content = document.createElement('pre'); content.textContent = distribution.notices;
+  const close = document.createElement('button'); close.className = 'quiet-button'; close.textContent = 'Close licenses';
+  const save = document.createElement('button'); save.className = 'quiet-button'; save.textContent = 'Save license notices';
+  const actions = document.createElement('div'); actions.append(save, close);
+  dialog.append(heading, actions, content); document.body.append(dialog);
+  licenseButton.addEventListener('click', () => dialog.showModal());
+  close.addEventListener('click', () => dialog.close());
+  save.addEventListener('click', () => download(distribution.notices!, 'Clingframe-licenses.txt', 'text/plain;charset=utf-8'));
+}
 element('empty-create').className = 'quiet-button';
 element('empty-open').className = 'quiet-button';
 document.querySelector('#empty-state > p')!.textContent = 'Put your words on a moving surface. Try the real sample, or create a surface from your own footage.';
