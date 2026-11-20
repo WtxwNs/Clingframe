@@ -1,0 +1,86 @@
+# Surface project format
+
+A `.clingframe` file is a standard ZIP archive. Version 1 stores a constant-frame-rate
+source video and a triangle mesh for every decoded frame. A prepared project can
+be rendered independently of the tracking and segmentation models.
+
+## Required files
+
+`manifest.json` identifies the source video and surface data. Paths refer to ZIP
+members. Consumers should read named members through their ZIP library and apply
+size limits before decompression.
+
+```json
+{
+  "version": 1,
+  "name": "My surface",
+  "width": 1224,
+  "height": 1024,
+  "fps": 12,
+  "frame_count": 64,
+  "reference_frame": 0,
+  "source": "source.mp4",
+  "surface": "surface.json",
+  "tracking_model": "Google DeepMind TAPNext++",
+  "audio": "silent",
+  "occlusion": "occlusion.mp4"
+}
+```
+
+The optional `occlusion` member points to a grayscale video with the same frame
+count, dimensions and frame rate. White pixels preserve the original footage;
+black pixels allow artwork. Intermediate values represent partial exclusion.
+Source audio, when present, remains in the source video; `audio` is `source`.
+
+The JSON named by `surface` contains:
+
+| Field | Shape | Meaning |
+| --- | --- | --- |
+| `vertices` | frames × vertices × 2 | Pixel X/Y positions, origin at the top left |
+| `uv` | vertices × 2 | Artwork coordinates from 0 to 1, origin at the top left |
+| `triangles` | triangles × 3 | Integer indices into each frame's vertex array |
+| `confidence` | frames × vertices | Observation confidence from 0 to 1 |
+
+All numbers must be finite. Every frame has the same vertices and connectivity.
+Triangles have positive signed area in screen coordinates. The current adapter
+records TAPNext++ visibility as 0 or 1; these values do not certify geometric
+accuracy. Surface fitting uses the available observations, and unsupported mesh
+foldovers stop preparation.
+
+Frame `i` covers source time `[i / fps, (i + 1) / fps)`. The browser uses the
+decoded source frame's media timestamp to select both geometry and occlusion.
+
+## Editing metadata
+
+The standard `surface` member contains the final geometry to render. A project
+with motion corrections additionally includes:
+
+- `surface.original.json`: the prepared geometry before corrections.
+- `motion.json`: version 1, `base_surface: "surface.original.json"`, and keyframes
+  containing integer `frame`, integer `vertex`, and pixel displacement `dx`, `dy`.
+
+Keyframes are relative to the original geometry. Each control vertex uses linear
+time interpolation and a zero displacement constraint at the reference frame.
+The editor evaluates a compact Wendland displacement field in UV coordinates,
+with support radius 0.45, through `ml-matrix`. It validates every resulting frame.
+On reopening, it verifies that the stored final geometry agrees with the editing
+metadata. Clearing corrections restores the original geometry.
+
+`editor.json` and image members hold editable creative content. Its versioned
+schema is implemented by the browser's project reader. Consumers rendering a new
+image through the CLI use the canonical mesh and their supplied image.
+
+## Render a different image
+
+```text
+clingframe render template.clingframe --art artwork.png --output design.mp4
+```
+
+The CLI accepts RGBA artwork, maps its complete image into surface UV coordinates,
+applies the stored visibility mask, and preserves source audio. It uses normal
+alpha composition. Browser text, layer composition and blend settings belong to
+the browser editor's export path. Rendering an existing project requires no
+model checkpoint or model inference.
+
+The source is the authoritative implementation. This development format has not
+yet completed a public compatibility release.
