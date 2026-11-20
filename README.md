@@ -1,5 +1,7 @@
 # Clingframe
 
+**English** · [简体中文](README.zh-CN.md)
+
 **Turn moving surfaces into editable video mockups.**
 
 [![Actual garment footage and exported surface marker](docs/media/garment-preview.webp)](docs/media/garment-marker.mp4)
