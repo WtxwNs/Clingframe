@@ -1,0 +1,76 @@
+Clingframe browser distribution — third-party notices
+
+Clingframe's own source and original artwork are Apache-2.0.
+The complete project license is LICENSE.txt in this directory.
+Repository: https://github.com/WtxwNs/Clingframe
+
+Mediabunny 1.66.2
+Copyright (c) 2026-present, Vanilagy and contributors
+Mozilla Public License 2.0 (MPL-2.0)
+
+The bundled Mediabunny package is unmodified. Its source remains available under
+MPL-2.0 in the original npm package and corresponding upstream revision:
+https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.2.tgz
+https://github.com/Vanilagy/mediabunny/tree/1f09bdd456b6e238fc53d1fa32b23bc9c49edacb
+
+The complete license is licenses/mediabunny-MPL-2.0.txt in this directory.
+Source license notice: https://www.mozilla.org/en-US/MPL/2.0/
+
+MIT components
+
+- fflate 0.8.3: Copyright (c) 2026 Arjun Barrett
+- ml-matrix 6.15.1: Copyright (c) 2014 Michaël Zasso
+- is-any-array 3.0.0: Copyright (c) 2018 cheminfo
+- ml-array-rescale 2.0.0: Copyright (c) 2017 mljs
+- ml-array-min 2.0.0: Copyright (c) 2017 mljs
+- ml-array-max 2.0.0: Copyright (c) 2017 ml.js
+
+The following text applies to each component and its copyright notice above:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Included footage
+
+examples/garment.clingframe and garment demonstration media:
+Collections in Motion: Folding Miyake Dress, by Cooper Hewitt, 12 February 2014.
+Source: https://www.youtube.com/watch?v=Sw2gyvEQkQU
+License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+https://creativecommons.org/licenses/by/3.0/
+License record: https://commons.wikimedia.org/wiki/File:Collections_in_Motion-_Folding_Miyake_Dress.webm
+Changes: source frames 340-419 from a continuous closeup, resized to 960x540,
+H.264 at original 30000/1001 fps, omitted audio, added tracking, foreground masks
+and editable text. SOURCE.txt and provenance.json are included in the project.
+Keep the source credit and license link when sharing derived compositions.
+
+examples/cloth.clingframe and examples/paper.clingframe contain footage from
+Deformable Object Tracking Dataset (DOT), sequences C10 and P01, camera cam001,
+normal-light frames 450–513. Source images and correspondences are CC0-1.0.
+Authors: Xinyuan Li, Yu Guo, Yubei Tu, Yu Ji, Yanchen Liu, Jinwei Ye and
+Changxi Zheng. Associated work: Textureless Deformable Object Tracking with
+Invisible Markers, ICCP 2024.
+Dataset source: https://doi.org/10.13021/ORC2020/XXLVXM
+
+The consecutive frames were encoded at a chosen 12 fps display rate. Their
+original camera capture rate is unknown. TAPNext++ produced point tracks,
+temporal interpolation completed the mesh, and SAM2.1 produced visibility
+masks. Model weights are not included in this browser distribution.
+
+examples/design.png is original Clingframe artwork, distributed under
+Apache-2.0 with LICENSE.txt. It was generated with OpenCV geometric shapes
+and Hershey lettering. The interface uses system fonts and bundles no fonts.
