@@ -2,6 +2,9 @@
 
 [English](README.md) · **简体中文**
 
+在线编辑器目前无法访问。请按照下文的“从源代码启动编辑器”运行本地版本，
+或使用具有仓库访问权限的账号下载离线 HTML。
+
 **把真实视频中的运动表面，变成可以反复修改设计的模板。**
 
 [![真实服装视频与导出的表面文字](docs/media/garment-preview.webp)](docs/media/garment-marker.mp4)

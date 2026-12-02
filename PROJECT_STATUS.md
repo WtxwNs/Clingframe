@@ -1,6 +1,6 @@
 # Clingframe project state
 
-Updated 21 November 2026.
+Updated 2 December 2026.
 
 ## Product and authorization
 
@@ -12,6 +12,8 @@ product's adoption hypothesis. Broad adoption remains unverified.
 
 GitHub publication is authorized. Community posts, direct outreach and new paid
 services are not authorized. The previous ScadLatch project remains preserved.
+The current repository is private. Its visibility is preserved pending the
+owner's answer about restoring public access and Pages.
 
 ## Verified implementation
 
@@ -60,7 +62,7 @@ services are not authorized. The previous ScadLatch project remains preserved.
 
 ## Published release
 
-Public repository: https://github.com/WtxwNs/Clingframe.
+Repository (currently private): https://github.com/WtxwNs/Clingframe.
 Current release: https://github.com/WtxwNs/Clingframe/releases/tag/v0.1.0-alpha.2.
 Published on 21 November 2026 at 01:05:11 Asia/Shanghai from commit
 `6d9d1fe1a62b30332cbe08e6c66e2385a1758295`.
@@ -73,13 +75,19 @@ export retains 80 frames, exact nominal timestamps and the complete source credi
 English and Chinese instructions, source licenses and contribution guidance are
 included. Mediabunny's MPL-2.0 license and source location are distributed.
 
-The online editor is https://wtxwns.github.io/Clingframe/. Prebuilt files on
-`gh-pages` with `.nojekyll` deployed successfully in build `1387685057`, commit
+The deployment address https://wtxwns.github.io/Clingframe/ currently returns
+HTTP 404, and the authenticated Pages configuration endpoint returns 404.
+Prebuilt files on `gh-pages` with `.nojekyll` were verified in build `1387685057`, commit
 `fd2a85be04e3ff6a412ae05615b6ce4df748a556`. An independent actual HTTPS workflow
 completed editing, saving/reopening, source-credit download and 80-frame export.
 Requests were four same-origin static GETs; no uploads, author API calls or page
-errors occurred. Hosted creation shows local-author instructions. Project CI
-jobs remain unable to start; the managed Pages deployment succeeds independently.
+errors occurred. Hosted creation shows local-author instructions.
+
+GitHub-hosted CI run `44785572068`, attempt 2, passed on 2 December 2026 for
+commit `0b85b6be8e1153ea3d4b9bd290b5ad1969154a36`. CPU media/geometry checks,
+distributed-template decoding, all 20 project/mask checks with zero skips,
+the browser build and the standalone HTML build succeeded. Actual model
+inference and browser editing/export are outside this workflow's scope.
 
 An independent agent anonymously downloaded the public alpha.2 HTML and opened
 that file alone in isolated Chromium. Editing the garment label, saving/reopening,
@@ -99,15 +107,18 @@ quality remain unverified. The white marker's partly occluded sample at frame
 60 remains below the generic 500-pixel design-change criterion. The independent
 frame review is a separate, scoped observation. No validation threshold changed.
 
-The alpha.2 publication check found zero GitHub stars, forks and issues. There
-is no meaningful adoption observation window. Internal attachment downloads
-are delivery checks. No community announcement or direct outreach was sent.
+The current GitHub check finds zero stars, forks and issues. With the repository
+private and Pages unavailable, this supplies no evidence of exposed users
+rejecting the product. Internal attachment downloads are delivery checks.
+No community announcement or direct outreach was sent.
 
 The user authorized visual inspection of the licensed garment case and its
-generated outputs. That review is complete. Alpha.2 is public and independent
-download and HTTPS verification passed. The README offers immediate online
-editing and a specific template-handoff task. A voluntary GitHub issue form
-asks about actual task completion, help, recipient results and a second task.
-No feedback is submitted automatically. Next: address incoming GitHub evidence
-about usefulness and reuse. Independent user use, repeat use, third-party
-integration and release-day impact remain unverified.
+generated outputs. That review is complete. Alpha.2 assets are retained in the
+private repository; prior independent download and HTTPS verification passed.
+Restoring public access and the online editor awaits the owner's response.
+A voluntary GitHub issue form asks about actual task completion, help,
+recipient results and a second task.
+No feedback is submitted automatically. Next: resolve the intended publication
+state, then address incoming evidence about usefulness and reuse. Independent
+user use, repeat use, third-party integration and release-day impact remain
+unverified.

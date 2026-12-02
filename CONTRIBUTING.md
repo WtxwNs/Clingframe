@@ -23,10 +23,11 @@ and independent exported-video decoding. Use those checks when changing media,
 rendering, project persistence or editor interactions. A successful download
 alone does not establish a valid export.
 
-The CI workflow defines CPU geometry/media checks, template decoding, editable
-project checks and browser builds. GitHub-hosted jobs have not started on the
-publishing account. These checks have run locally; model inference and browser
-codec checks have separate hardware requirements and recorded commands.
+The CI workflow runs CPU geometry/media checks, template decoding, editable
+project checks and both browser builds on GitHub-hosted Ubuntu. These checks
+passed in [run 44785572068, attempt 2](https://github.com/WtxwNs/Clingframe/actions/runs/44785572068/attempts/2).
+Model inference and actual browser codec checks have separate hardware
+requirements and recorded commands; the CI workflow does not run those paths.
 
 ## Report a problem
 
