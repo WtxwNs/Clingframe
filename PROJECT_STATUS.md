@@ -17,8 +17,12 @@ The previous ScadLatch project remains preserved.
 
 Public repository: https://github.com/WtxwNs/Clingframe.
 Online editor: https://wtxwns.github.io/Clingframe/.
-The public alpha.2 release and Pages are available. Alpha.3 source and artifacts
-are prepared for publication, with the checks below complete.
+Release: https://github.com/WtxwNs/Clingframe/releases/tag/v0.1.0-alpha.3.
+Published on 2 December 2026 at 19:31:41 Asia/Shanghai from source commit
+109fe789fdc62eb36eea420df25b868155a25f84. Pages deployment 46872044477 passed
+for branch commit be6d6e296a38465fc7d0aed98a9bc9ebccec6f1c. Its actual HTTPS
+workflow loaded the new assets and completed editing, save/reopen, source-credit
+download and full 80-frame export, with four same-origin static requests.
 
 Alpha.3 provides a 4,967,075-byte standalone HTML, a 3,312,204-byte static ZIP,
 and a 42,615-byte Python wheel. Archive contents, all packaged source modules,
@@ -26,6 +30,11 @@ dependency metadata, README and licenses match the current build inputs. The
 installed wheel completed actual 64-frame conversion using separately installed
 dependencies. English and Chinese instructions describe the complete authoring
 and editing paths. Sources and licenses are in THIRD_PARTY.md.
+
+An independent agent anonymously downloaded all three alpha.3 attachments.
+Each matches the verified local artifact byte for byte; ZIP integrity checks
+pass for the browser bundle and Python wheel. Anonymous API reads confirm the
+repository is public and the release is published.
 
 ## Verified behavior
 
@@ -52,7 +61,7 @@ and editing paths. Sources and licenses are in THIRD_PARTY.md.
 - Original templates, a real 34-second garment walkthrough, complete exported
   videos, source attribution and editable projects remain available. Project
   saves retain SOURCE.txt, and exported video includes its notice in metadata.
-- GitHub-hosted CI has passed CPU geometry/media, actual template decoding,
+- GitHub-hosted CI run 46871791629 has passed CPU geometry/media/clip conversion, actual template decoding,
   project/mask checks and both builds. Actual model inference and browser
   encoding use the separate local checks described in docs/validation.md.
 
@@ -79,8 +88,7 @@ task completion nor adoption. The latest observed stars, forks and issues are
 zero. No community announcement or direct outreach was sent. An optional GitHub
 issue form accepts actual use reports; the product submits no feedback itself.
 
-Next: publish and verify alpha.3 delivery under the existing GitHub authorization,
-then address concrete incoming use evidence. Engineering checks, publication,
+Next: address concrete incoming use evidence. Engineering checks, publication,
 external task completion, repeat use, integration and impact are separate states.
 External adoption and release-day impact remain unverified; the overall goal
 remains active.
