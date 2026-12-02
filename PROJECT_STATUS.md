@@ -12,8 +12,8 @@ product's adoption hypothesis. Broad adoption remains unverified.
 
 GitHub publication is authorized. Community posts, direct outreach and new paid
 services are not authorized. The previous ScadLatch project remains preserved.
-The current repository is private. Its visibility is preserved pending the
-owner's answer about restoring public access and Pages.
+The owner explicitly authorized public repository access and the online editor.
+The repository is public and Pages serves the `gh-pages` branch at `/`.
 
 ## Verified implementation
 
@@ -62,7 +62,7 @@ owner's answer about restoring public access and Pages.
 
 ## Published release
 
-Repository (currently private): https://github.com/WtxwNs/Clingframe.
+Public repository: https://github.com/WtxwNs/Clingframe.
 Current release: https://github.com/WtxwNs/Clingframe/releases/tag/v0.1.0-alpha.2.
 Published on 21 November 2026 at 01:05:11 Asia/Shanghai from commit
 `6d9d1fe1a62b30332cbe08e6c66e2385a1758295`.
@@ -75,9 +75,9 @@ export retains 80 frames, exact nominal timestamps and the complete source credi
 English and Chinese instructions, source licenses and contribution guidance are
 included. Mediabunny's MPL-2.0 license and source location are distributed.
 
-The deployment address https://wtxwns.github.io/Clingframe/ currently returns
-HTTP 404, and the authenticated Pages configuration endpoint returns 404.
-Prebuilt files on `gh-pages` with `.nojekyll` were verified in build `1387685057`, commit
+The online editor https://wtxwns.github.io/Clingframe/ returns HTTP 200.
+Pages deployment run `46863484389` passed on 2 December 2026, using prebuilt
+files on `gh-pages` with `.nojekyll` from commit
 `fd2a85be04e3ff6a412ae05615b6ce4df748a556`. An independent actual HTTPS workflow
 completed editing, saving/reopening, source-credit download and 80-frame export.
 Requests were four same-origin static GETs; no uploads, author API calls or page
@@ -107,18 +107,15 @@ quality remain unverified. The white marker's partly occluded sample at frame
 60 remains below the generic 500-pixel design-change criterion. The independent
 frame review is a separate, scoped observation. No validation threshold changed.
 
-The current GitHub check finds zero stars, forks and issues. With the repository
-private and Pages unavailable, this supplies no evidence of exposed users
-rejecting the product. Internal attachment downloads are delivery checks.
-No community announcement or direct outreach was sent.
+The current GitHub check finds zero stars, forks and issues. Actual external
+task completion and reuse remain unverified. Internal attachment downloads are
+delivery checks. No community announcement or direct outreach was sent.
 
 The user authorized visual inspection of the licensed garment case and its
-generated outputs. That review is complete. Alpha.2 assets are retained in the
-private repository; prior independent download and HTTPS verification passed.
-Restoring public access and the online editor awaits the owner's response.
+generated outputs. That review is complete. Alpha.2 assets and the online editor
+are public. Prior independent download and HTTPS verification passed.
 A voluntary GitHub issue form asks about actual task completion, help,
 recipient results and a second task.
-No feedback is submitted automatically. Next: resolve the intended publication
-state, then address incoming evidence about usefulness and reuse. Independent
-user use, repeat use, third-party integration and release-day impact remain
-unverified.
+No feedback is submitted automatically. Next: address incoming evidence about
+usefulness and reuse. Independent user use, repeat use, third-party integration
+and release-day impact remain unverified.

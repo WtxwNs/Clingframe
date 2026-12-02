@@ -185,12 +185,12 @@ external user adoption and other-machine compatibility remain unverified.
 
 ## Public HTTPS editor
 
-On 21 November 2026, GitHub Pages published the prebuilt `gh-pages` branch at
-https://wtxwns.github.io/Clingframe/. Build `1387685057` completed successfully
+On 2 December 2026, GitHub Pages published the prebuilt `gh-pages` branch at
+https://wtxwns.github.io/Clingframe/. Deployment run `46863484389` completed successfully
 from `fd2a85be04e3ff6a412ae05615b6ce4df748a556`. The deployment uses `.nojekyll`
 and requires no project CI build job.
 
-An independent agent opened the actual HTTPS URL in Chromium without browser
+On the same date, an independent agent opened the actual HTTPS URL in Chromium without browser
 security overrides. The page returned HTTP 200. It changed the garment label,
 saved and reopened the downloaded project, downloaded its source credit, and
 exported a complete video. PyAV decoded all 80 frames at 960 × 540 and

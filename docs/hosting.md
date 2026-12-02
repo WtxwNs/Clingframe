@@ -1,15 +1,13 @@
 # Publish the browser editor
 
-The editor's deployment address is [https://wtxwns.github.io/Clingframe/](https://wtxwns.github.io/Clingframe/).
-On 2 December 2026, the repository is private and this address returns HTTP 404.
-Local source builds and the standalone release remain available to repository
-members. The deployment serves the browser application and three templates. New
+The public editor is [https://wtxwns.github.io/Clingframe/](https://wtxwns.github.io/Clingframe/).
+It serves the browser application and three prepared templates. New
 footage uses the separately installed local author service. The hosted editor
 shows those setup instructions and keeps source upload disabled.
 
 ## GitHub Pages
 
-Configure Pages to use the `gh-pages` branch, with `/` as its publishing directory.
+Pages uses the `gh-pages` branch, with `/` as its publishing directory.
 The branch contains the complete `web/dist` output and `.nojekyll`. Build locally
 from reviewed source, then publish those static files. GitHub documents this
 [prebuilt branch publishing method](https://github.blog/changelog/2024-07-08-pages-legacy-worker-sunset/).
