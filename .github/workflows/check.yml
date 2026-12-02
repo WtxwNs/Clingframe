@@ -22,13 +22,14 @@ jobs:
       - name: Install browser dependencies
         run: npm --prefix web ci
       - name: Install CPU media and geometry dependencies
-        run: python -m pip install 'numpy>=2.0' 'scipy>=1.14' 'opencv-python>=4.10' 'av>=14'
+        run: python -m pip install 'numpy>=2.0' 'scipy>=1.14' 'opencv-python>=4.10' 'av>=16' 'imageio-ffmpeg>=0.6,<0.8'
       - name: Check media and geometry
         env:
           PYTHONPATH: src
         run: |
           python -m unittest discover -s tests -p test_media.py -v
           python -m unittest discover -s tests -p test_surface.py -v
+          python -m unittest discover -s tests -p test_ingest.py -v
       - name: Decode the distributed template
         run: python web/scripts/check-media.py web/public/examples/cloth.clingframe .cache/ci-masks
       - name: Check editable project and mask data

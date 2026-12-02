@@ -111,6 +111,9 @@ def solve_surface(
             raise ValueError(f"Trustworthy anchors at frame {frame_index} lie on one line. Select anchors across the whole surface.")
 
     output = tracks.copy()
+    motion_transforms = np.empty((len(tracks), 3, 2), dtype=np.float64)
+    motion_inverse = np.empty((len(tracks), 2, 2), dtype=np.float64)
+    motion_ready = np.zeros(len(tracks), dtype=bool)
     for vertex in range(len(reference)):
         observed = np.flatnonzero(visible[:, vertex])
         if not len(observed):
@@ -124,9 +127,37 @@ def solve_surface(
             after = observed[observed > interval[-1]][:2]
             knots = np.concatenate([before, after])
             if len(before) and len(after):
-                output[interval, vertex] = PchipInterpolator(
-                    knots, tracks[knots, vertex], axis=0, extrapolate=False,
+                # 仅为有界遮挡需要的帧建立运动坐标，可信观测始终保持原值。
+                required = np.concatenate([knots, interval])
+                for frame_index in required[~motion_ready[required]]:
+                    selected = visible[frame_index]
+                    weights = scores[frame_index, selected, None]
+                    affine, _, rank, _ = np.linalg.lstsq(
+                        design[selected] * weights, tracks[frame_index, selected] * weights, rcond=None,
+                    )
+                    if rank < 3:
+                        raise ValueError(
+                            f"Trustworthy anchors at frame {frame_index} cannot define affine motion. "
+                            "Select anchors across the whole surface or shorten the shot."
+                        )
+                    linear = affine[:2]
+                    if not np.isfinite(affine).all() or np.linalg.matrix_rank(linear) < 2 or np.linalg.det(linear) <= 0:
+                        raise ValueError(
+                            f"The affine motion coordinate system is singular or reverses orientation at frame {frame_index}. "
+                            "Choose a shorter shot or correct the surface anchors."
+                        )
+                    motion_transforms[frame_index] = affine
+                    motion_inverse[frame_index] = np.linalg.inv(linear)
+                    motion_ready[frame_index] = True
+                residual = np.einsum(
+                    "fi,fij->fj", tracks[knots, vertex] - motion_transforms[knots, 2], motion_inverse[knots],
+                ) - design[vertex, :2]
+                interpolated = PchipInterpolator(
+                    knots, residual, axis=0, extrapolate=False,
                 )(interval)
+                output[interval, vertex] = np.einsum(
+                    "fi,fij->fj", design[vertex, :2] + interpolated, motion_transforms[interval, :2],
+                ) + motion_transforms[interval, 2]
                 continue
 
             first = min(int(interval[0]), int(knots[0]))

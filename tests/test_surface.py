@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -79,11 +80,68 @@ class SurfaceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "continuously visible supporting anchors"):
             solve_surface(reference, triangles, tracks, confidence)
 
-    def test_interpolated_foldover_fails_at_affected_frame(self):
+    def test_bounded_hidden_vertex_follows_nonlinear_global_motion(self):
         reference, triangles = reference_mesh()
-        tracks = np.stack([reference, reference + [20, 0], reference])
+        expected = np.stack([
+            cv2.transform(reference[None], np.array([
+                [1 + 0.1 * np.sin(frame), -0.2 * np.sin(frame), 20 * np.sin(frame)],
+                [0.2 * np.sin(frame), 1 + 0.1 * np.sin(frame), 5 * np.cos(frame)],
+            ]))[0]
+            for frame in range(9)
+        ])
+        tracks = expected.copy()
+        confidence = np.ones(tracks.shape[:2])
+        confidence[2:7, 4] = 0
+        tracks[2:7, 4] += [800, -700]
+        solution = solve_surface(reference, triangles, tracks, confidence)
+        np.testing.assert_allclose(solution.vertices, expected, atol=1e-10)
+        np.testing.assert_array_equal(solution.vertices[confidence == 1], tracks[confidence == 1])
+
+    def test_bounded_motion_coordinate_system_rejects_singular_or_reflected_motion(self):
+        reference, triangles = reference_mesh()
+        confidence = np.ones((3, len(reference)))
+        confidence[1, 4] = 0
+        for x_scale in (0, -1):
+            with self.subTest(x_scale=x_scale):
+                tracks = np.repeat(reference[None], 3, axis=0)
+                tracks[1, :, 0] *= x_scale
+                with self.assertRaisesRegex(ValueError, "coordinate system is singular or reverses orientation at frame 1"):
+                    solve_surface(reference, triangles, tracks, confidence)
+
+    def test_fully_observed_curved_surface_needs_no_global_affine_coordinate_system(self):
+        reference, triangles = reference_mesh()
+        angle = (reference[:, 0] - 12) / 8 * 0.8 * np.pi
+        radius = 40 - (reference[:, 1] - 12)
+        positions = np.column_stack([radius * np.cos(angle), radius * np.sin(angle)])
+        affine, _, _, _ = np.linalg.lstsq(np.column_stack([reference, np.ones(len(reference))]), positions, rcond=None)
+        self.assertLess(np.linalg.det(affine[:2]), 0)
+        solution = solve_surface(reference, triangles, positions[None], np.ones((1, len(reference))))
+        np.testing.assert_array_equal(solution.vertices[0], positions)
+
+    def test_imported_garment_real_tracks_preserve_observations_and_surface_orientation(self):
+        fixture = Path(__file__).parent / 'data' / 'garment-imported-tracks.npz'
+        with np.load(fixture, allow_pickle=False) as saved:
+            reference, triangles = saved['reference'], saved['triangles']
+            tracks, confidence = saved['tracks'], saved['confidence']
+        self.assertEqual(tracks.shape, (80, 49, 2))
+        self.assertTrue(np.all(confidence[42:77, 1] < 0.6))
+        solution = solve_surface(reference, triangles, tracks, confidence)
+        np.testing.assert_array_equal(solution.vertices[confidence >= 0.6], tracks[confidence >= 0.6])
+        np.testing.assert_array_equal(solution.confidence, confidence)
+        a, b, c = (solution.vertices[:, solution.triangles[:, index]] for index in range(3))
+        ab, ac = b - a, c - a
+        actual_areas = ab[..., 0] * ac[..., 1] - ab[..., 1] * ac[..., 0]
+        ra, rb, rc = (reference[solution.triangles[:, index]] for index in range(3))
+        rab, rac = rb - ra, rc - ra
+        reference_areas = rab[:, 0] * rac[:, 1] - rab[:, 1] * rac[:, 0]
+        self.assertTrue(np.all(actual_areas > np.maximum(reference_areas * 1e-5, 1e-8)))
+
+    def test_inverted_trusted_triangle_fails_with_hidden_vertices(self):
+        reference, triangles = reference_mesh()
+        tracks = np.repeat(reference[None], 3, axis=0)
         confidence = np.ones(tracks.shape[:2])
         confidence[1, 4] = 0
+        tracks[1, [0, 1]] = tracks[1, [1, 0]]
         with self.assertRaisesRegex(ValueError, "folds over.*frame 1"):
             solve_surface(reference, triangles, tracks, confidence)
 

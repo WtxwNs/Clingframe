@@ -37,11 +37,11 @@
 
 ### 离线使用
 
-下载 **[Clingframe.html](https://github.com/WtxwNs/Clingframe/releases/download/v0.1.0-alpha.2/Clingframe.html)**
-并通过 Chrome 或 Edge 直接打开。约 4.96 MB 的单个文件包含编辑器、三个模板、
+下载 **[Clingframe.html](https://github.com/WtxwNs/Clingframe/releases/download/v0.1.0-alpha.3/Clingframe.html)**
+并通过 Chrome 或 Edge 直接打开。约 4.97 MB 的单个文件包含编辑器、三个模板、
 示例图片和完整许可说明。三个模板均已完成编辑、保存、重新打开和导出检查，期间没有 HTTP 请求。
 
-[发布页面](https://github.com/WtxwNs/Clingframe/releases/tag/v0.1.0-alpha.2)还提供静态网页压缩包、
+[发布页面](https://github.com/WtxwNs/Clingframe/releases/tag/v0.1.0-alpha.3)还提供静态网页压缩包、
 Python 安装包、服装模板和实际操作录像。
 
 ## 能够编辑什么
@@ -75,7 +75,8 @@ npm --prefix web run dev
 
 ## 使用自己的视频
 
-本地作者服务接收视频、四个表面角点和可选的掩码提示。
+在本地作者界面上传原始视频，选择连续时间区间、输出尺寸和帧率，确认生成片段后，
+再选择四个表面角点和可选的掩码提示。
 TAPNext++ 负责追踪运动与可见性，SAM2.1 负责分割表面或前景对象，
 Clingframe 将结果组织成可编辑、可分享的模板。
 
@@ -92,7 +93,8 @@ npm --prefix web run build
 .\.venv\Scripts\clingframe.exe studio --checkpoint .cache/models/tapnextpp_ckpt.pt --mask-checkpoint .cache/models/sam2.1_hiera_small.pt
 ```
 
-打开 **http://127.0.0.1:8768**，上传一个连续镜头，选择清晰的参考帧，
+打开 **http://127.0.0.1:8768**，上传原始视频，选择连续片段并确认输出尺寸和帧率，
+选择 **Apply clip** 后，选择清晰的参考帧，
 按照左上、右上、右下、左下的顺序指定表面四角，按需标记遮挡对象，然后执行准备。
 完成后直接编辑生成的模板。自己的视频由本地服务接收，在线编辑器会显示本地运行说明。
 
@@ -109,7 +111,9 @@ npm --prefix web run build
 原始输入、选点和准备命令见[素材来源](docs/inputs.md)。
 
 - 模糊、纹理不足、大幅折叠、表面转向背面和镜头切换会影响追踪。使用连续镜头，并检查自己的输出。
-- 作者界面接受固定帧率视频，限制为 30 秒、上传 512 MB、解码 RGB 数据 2 GiB。
+- 原始视频上传限制为 512 MB，允许超过 30 秒及采用可变帧率。选定片段按用户确认的
+  尺寸和帧率转换，输出限制为 30 秒、解码 RGB 数据 2 GiB；超过限制时需要缩短片段
+  或选择较小尺寸。帧率转换会按时间复制或舍弃部分帧，声音保留所选时间区间。
 - 服装案例的一处部分遮挡白色标记未达到通用像素变化检查门槛；具体范围和结果保存在[验证记录](docs/validation.md#garment-panel-marker)。
 - 更多服装、包装素材和逐像素分割准确性尚未验证；其他机器上的兼容性、真实用户采用和持续复用也仍待证据。
 

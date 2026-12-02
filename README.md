@@ -43,8 +43,8 @@ only fetched the page, application assets and selected example; no project uploa
 or author API request occurred. The browser needs WebGL 2 and WebCodecs encoding
 support; actual export has been checked in Chromium on Windows.
 
-For offline use, **[download Clingframe.html](https://github.com/WtxwNs/Clingframe/releases/download/v0.1.0-alpha.2/Clingframe.html)**
-and open it directly. The 4.96 MB file contains the editor, all three templates,
+For offline use, **[download Clingframe.html](https://github.com/WtxwNs/Clingframe/releases/download/v0.1.0-alpha.3/Clingframe.html)**
+and open it directly. The 4.97 MB file contains the editor, all three templates,
 artwork and full license notices. All three template workflows completed through
 that file with zero HTTP requests.
 
@@ -55,7 +55,7 @@ including an unfinished attempt or a task the result did not serve.
 
 To run from source with **Node.js 22.12+**, execute `npm --prefix web ci` and
 `npm --prefix web run dev`, then open **http://127.0.0.1:5173**.
-The [release](https://github.com/WtxwNs/Clingframe/releases/tag/v0.1.0-alpha.2)
+The [release](https://github.com/WtxwNs/Clingframe/releases/tag/v0.1.0-alpha.3)
 also contains a static bundle for HTTP/HTTPS hosting and the Python package.
 
 The cloth and paper examples contain actual camera footage from the CC0 DOT dataset. Both are
@@ -93,8 +93,9 @@ precise stereo audio timing. [Check details](docs/validation.md).
 
 ## Bring your own video
 
-The local authoring studio accepts a video, four surface corners and optional
-mask prompts. TAPNext++ supplies motion; SAM2.1 supplies surface or foreground
+The local authoring studio lets you select a shot from an original video and
+confirm its resolution and frame rate before selecting four surface corners
+and optional mask prompts. TAPNext++ supplies motion; SAM2.1 supplies surface or foreground
 masks. The studio produces a portable template that the browser can edit.
 
 Preparation has been exercised on an **RTX 5090 Laptop GPU with 24 GB VRAM**.
@@ -133,8 +134,8 @@ video/audio. A separate agent reproduced installation in a fresh environment on
 the same Windows machine. Real user adoption and use on other machines remain
 unverified.
 
-The default model's mean interpolation error is **3.36 pixels on cloth** and
-**2.38 pixels on paper**; the maximums are **24.17** and **15.79 pixels**.
+The default model's mean interpolation error is **3.37 pixels on cloth** and
+**2.37 pixels on paper**; the maximums are **24.17** and **15.79 pixels**.
 These are two specific 1224 × 1024 sequences, measured against interpolated
 published annotations. Segmentation accuracy has no annotated-mask measurement.
 The [validation record](docs/validation.md) includes exclusions, both model
@@ -143,8 +144,9 @@ resolutions and the fitting tradeoff.
 Weak texture, blur, large folds and surfaces turning away can cause drift or
 prevent preparation. Use one continuous shot and keep scene cuts outside the
 selected clip. Inspect your footage and use motion corrections where
-needed. The studio accepts constant-frame-rate clips up to 30 seconds, 512 MB
-uploaded and 2 GiB decoded RGB data. A minimum inference VRAM requirement has
+needed. The studio accepts original uploads up to 512 MB and converts a chosen
+interval to the frame rate and size you select. Prepared clips are limited to
+30 seconds and 2 GiB decoded RGB data. A minimum inference VRAM requirement has
 not been measured.
 
 The garment example establishes a small panel marker in one closeup. Its partly

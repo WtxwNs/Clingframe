@@ -1,0 +1,27 @@
+garment-imported-tracks.npz contains actual TAPNext++ (256-pixel model) output
+produced by Clingframe on 2 December 2026. It contains 80 frames of 49 tracked
+points, the recorded visibility values, reference points, UV coordinates and
+triangle indices. The regression uses the recorded arrays without modification.
+
+Footage: Collections in Motion: Folding Miyake Dress
+Creator: Cooper Hewitt
+Original publication: 12 February 2014
+Source: https://www.youtube.com/watch?v=Sw2gyvEQkQU
+Footage license: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+License URL: https://creativecommons.org/licenses/by/3.0/
+License record: https://commons.wikimedia.org/wiki/File:Collections_in_Motion-_Folding_Miyake_Dress.webm
+
+Processing: The complete 1280x720 source was uploaded to Clingframe Studio.
+Source frames 340 through 419 inclusive were selected, corresponding to
+11.344666666666667 through 14.014 seconds, with the endpoint excluded. The
+clip was resized and re-encoded as 960x540 H.264 at 30000/1001 fps. This source
+has no audio stream. Selection used examples/garment-fold.surface.json and
+examples/garment-fold.mask.json. The stored point arrays were produced by the
+actual tracker on this processed clip before surface fitting.
+
+TAPNext++ code and checkpoint source: https://github.com/google-deepmind/tapnet
+Model and code license: Apache License 2.0.
+
+Keep the footage attribution and describe additional processing when sharing
+the footage or a derived composition. Point-tracking confidence is not an
+accuracy annotation, and the fixture has no human-labelled point ground truth.

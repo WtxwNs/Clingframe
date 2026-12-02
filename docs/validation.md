@@ -1,6 +1,6 @@
 # Recorded execution and reproduction
 
-Recorded on 20 November 2026. These results describe actual engineering checks
+Updated on 2 December 2026. These results describe actual engineering checks
 on the specified inputs. Independent user adoption remains unverified.
 
 ## Environment
@@ -17,8 +17,10 @@ application. It then installed a separate Chromium and completed actual layer
 editing, save/reopen, correction, cancellation and export. The downloaded output
 independently decoded to 64 H.264 frames with exact nominal video timestamps.
 The optional author/audio cases were exercised separately with their declared
-inputs. GitHub-hosted CI has not run; the publishing account's Actions jobs
-could not start.
+inputs. GitHub-hosted CI completed successfully on 2 December 2026, including
+CPU media/geometry checks, real template decoding, 20 project/mask checks,
+and both distribution builds. Model inference and browser video encoding are
+verified separately on the local machine.
 
 ## Actual preparation
 
@@ -86,9 +88,9 @@ at every model query. Confidence does not exclude difficult samples.
 
 | Input and model resolution | Mean error | P95 | Maximum |
 | --- | ---: | ---: | ---: |
-| Cloth, 256 | 3.361 px | 11.142 px | 24.169 px |
-| Paper, 256 | 2.376 px | 4.938 px | 15.794 px |
-| Cloth, 512 | 5.144 px | 18.888 px | 49.232 px |
+| Cloth, 256 | 3.368 px | 11.142 px | 24.169 px |
+| Paper, 256 | 2.367 px | 4.893 px | 15.794 px |
+| Cloth, 512 | 5.130 px | 18.888 px | 49.232 px |
 | Paper, 512 | 1.133 px | 2.246 px | 4.413 px |
 
 Cloth evaluates 2,772 pairs: 44 queries across 63 non-reference frames. Its 364
@@ -97,15 +99,27 @@ convex hull across 63 other frames. Paper evaluates 2,961 pairs; 175 are exclude
 as 49 reference-frame pairs and 2 exterior queries across 63 frames. All four
 model/input combinations have positive triangle areas in every frame.
 
-The fitter preserves trustworthy observations exactly. It fills bounded
-invisible intervals using PCHIP and uses continuously visible supporting points
-for endpoint motion. This avoids moving a reliable observation during fitting;
-it also retains the tracker's existing noise. Relative to the investigated
-spatial regularization method, cloth256's mean error increases by 0.096 pixels;
-its invisible samples increase from 2.568 to 4.151 pixels mean error. Paper256's
-maximum displacement at a visibility transition decreases from 23.446 to 4.070
-pixels. This is an explicit accuracy/continuity tradeoff, with no all-input
-improvement claim. [Fitting semantics](project-format.md).
+These values use the current fitter on saved actual model tracks, checked on
+2 December 2026. The fitter preserves trustworthy observations exactly. For
+bounded invisible intervals, it estimates each frame's affine motion from its
+visible anchors and applies PCHIP to the observations in those motion
+coordinates. Endpoint motion uses continuously visible supporting points.
+[Fitting semantics](project-format.md).
+
+On the imported garment's actual 80-frame tracks, every triangle passes the
+existing orientation condition; minimum double area is 14.933 px². The published
+garment, both DOT inputs at both model resolutions, and newly imported cloth
+also pass, with trusted observations unchanged. Garment point accuracy has no
+annotation measurement.
+
+The numerical tradeoff is explicit: relative to screen-coordinate PCHIP,
+cloth256's hidden-point mean error changes from 4.151 to 5.689 px and its maximum
+visibility-transition step from 1.820 to 5.298 px. Paper256's hidden-point mean
+error changes from 4.039 to 3.403 px and its maximum transition step from 4.070
+to 8.436 px. Hidden-point maxima are 10.779 and 6.619 px. Geometry validity does
+not establish hidden-point accuracy or smooth playback. The distributed
+prepared templates retain their recorded geometry; new preparations use the
+current fitter.
 
 The 512 checkpoint improves the paper result and degrades cloth. It remains an
 optional explicit setting. Tracking quality on ordinary clothing, packaging,
@@ -216,6 +230,50 @@ Python checks cover audio offsets and cropping, prompt validation, trustworthy
 anchor requirements, invisible intervals, endpoint support, mesh inversion,
 premultiplied alpha and foreground protection. Frontend checks cover actual
 project contents, design layers, correction persistence and decoded mask data.
+
+## Original-video clip authoring
+
+Checked on 2 December 2026. The local studio accepted the complete licensed
+Cooper Hewitt input: 40.573867 seconds, 1280 × 720, 30000/1001 fps. The user-selected
+11.344666667–14.014-second interval produced 80 frames at 960 × 540. Independent
+decoding verified all timestamps and compared five samples with original frames
+340–419; mean absolute RGB differences were 1.64–1.83 on a 0–255 scale, within
+the predeclared limit of 5. Conversion uses the requested size and frame rate.
+
+Actual TAPNext++ and SAM2.1 processing then completed in 13.93 seconds after
+input decoding, producing an 80-frame source, 80-frame mask and 49-point temporal
+mesh. Every triangle retained positive area. Browser operation independently
+completed original upload, clip selection, reference-frame and point selection,
+model preparation, save/reopen, text editing, another save/reopen and export.
+The final MP4 contains all 80 frames with maximum nominal timestamp error
+4.44e-16 seconds. The same path on DOT cloth exports all 64 frames with zero
+timestamp error and passes the existing design-change check at all three samples
+(4,056, 4,240 and 3,656 changed pixels).
+
+The authored garment's edited text changes 346, 337 and 179 eligible pixels at
+the sampled frames. It does **not** pass the existing 500-pixel minimum. The
+threshold and text were unchanged. Complete media output and editable persistence
+are verified; this check does not establish the small marker's visual quality.
+No new visual inspection was performed.
+
+Real HTTP checks cover invalid intervals/rates, source bounds, decoded-memory
+limits, client headers, host restriction and serial import completion. Media
+checks include the actual final cloth frame, display rotation, VFR, video/audio
+start offsets and clips before audio begins. VFR and audio timing inputs use
+real garment frames with disclosed FFmpeg retiming and mathematical tones.
+These are media calibration inputs. Nonzero-origin originals disable native
+playhead selection with a clear explanation; relative numeric selection produces
+a playable zero-origin clip. UI checks cover limits, stale selection clearing,
+seek-state protection and returning to corner selection on a new clip.
+
+With the real author service running, reproduce the HTTP/model path using
+`python scripts/check_clip_studio.py --prepare`. For the real browser workflow,
+set `CLINGFRAME_AUTHOR_VIDEO` to the complete Cooper Hewitt source and
+`CLINGFRAME_AUTHOR_CASE=garment`, then run
+`npm --prefix web run test:e2e -- author.spec.ts --grep "local author"`.
+Decode the output with `web/scripts/check-export.py`; its `--require-design`
+option retains the stated garment limitation. The supplied source acquisition
+and selection files are documented in [inputs.md](inputs.md).
 
 ## Garment panel marker
 

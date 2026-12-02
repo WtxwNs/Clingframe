@@ -8,6 +8,7 @@ import tempfile
 import threading
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
 from uuid import UUID, uuid4
 from zipfile import is_zipfile
@@ -19,12 +20,13 @@ import uvicorn
 from fastapi import FastAPI, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 from starlette.datastructures import Headers
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from clingframe.media import read_video, write_video
+from clingframe.ingest import probe_video, transcode_clip
 from clingframe.project import MaskRequest, SurfaceRequest
 from clingframe.progress import read_progress, write_progress
 
@@ -32,6 +34,14 @@ from clingframe.progress import read_progress, write_progress
 class PrepareRequest(BaseModel):
     surface: SurfaceRequest
     mask: MaskRequest | None = None
+
+
+class ClipRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    start_seconds: float = Field(ge=0)
+    end_seconds: float = Field(gt=0)
+    max_dimension: int = Field(default=0, ge=0, le=7680, strict=True)
+    fps: str = Field(min_length=1, max_length=40, pattern=r"^[0-9]+(?:\.[0-9]+|/[1-9][0-9]*)?$")
 
 
 @dataclass
@@ -49,35 +59,50 @@ class UploadGuard:
         self.limit_message = f"Choose a video no larger than {max_upload_bytes / 1024**2:g} MB. The multipart upload exceeded its request limit."
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] != "http" or scope["method"] != "POST" or scope["path"].rstrip("/") != "/api/videos":
+        path = scope.get("path", "").rstrip("/")
+        is_clip = path.startswith("/api/sources/") and path.endswith("/clips")
+        if scope["type"] != "http" or scope["method"] != "POST" or (path not in {"/api/videos", "/api/sources"} and not is_clip):
             await self.app(scope, receive, send)
             return
+        body_limit = 64 * 1024 if is_clip else self.body_limit
         content_length = Headers(scope=scope).get("content-length")
         if content_length is not None:
             if not content_length.isascii() or not content_length.isdecimal():
                 await JSONResponse({"detail": "The upload has an invalid Content-Length header."}, status_code=400)(scope, receive, send)
                 return
-            if int(content_length) > self.body_limit:
+            if int(content_length) > body_limit:
                 await JSONResponse({"detail": self.limit_message}, status_code=413)(scope, receive, send)
                 return
         if not self.upload_lock.acquire(blocking=False):
             await JSONResponse({"detail": "Another video is uploading or being converted. Wait for that import to finish."}, status_code=409)(scope, receive, send)
             return
         received = 0
+        released = False
+
+        def release_upload() -> None:
+            nonlocal released
+            if not released:
+                self.upload_lock.release()
+                released = True
 
         async def bounded_receive() -> Message:
             nonlocal received
             message = await receive()
             if message["type"] == "http.request":
                 received += len(message.get("body", b""))
-                if received > self.body_limit:
+                if received > body_limit:
                     raise HTTPException(413, self.limit_message)
             return message
 
+        async def completed_send(message: Message) -> None:
+            if message["type"] == "http.response.body" and not message.get("more_body", False):
+                release_upload()
+            await send(message)
+
         try:
-            await self.app(scope, bounded_receive, send)
+            await self.app(scope, bounded_receive, completed_send)
         finally:
-            self.upload_lock.release()
+            release_upload()
 
 
 def create_app(
@@ -143,8 +168,7 @@ def create_app(
             "max_decoded_mb": max_decoded_bytes / 1024**2,
         }
 
-    @app.post("/api/videos")
-    def upload_video(video: UploadFile):
+    def save_video(video: UploadFile, *, convert: bool):
         if video.size is None or video.size < 1 or video.size > max_upload_bytes:
             raise HTTPException(413, f"Choose a video between 1 byte and {max_upload_bytes / 1024**2:g} MB.")
         identifier = str(uuid4())
@@ -156,6 +180,16 @@ def create_app(
             with original.open("xb") as target:
                 while chunk := video.file.read(1024 * 1024):
                     target.write(chunk)
+            if not convert:
+                metadata = probe_video(original)
+                result = {
+                    **metadata, "id": identifier,
+                    "name": Path(video.filename or "Video").stem,
+                    "source_url": f"/api/sources/{identifier}/original",
+                }
+                (directory / "source.json").write_text(json.dumps(result), encoding="utf8")
+                completed = True
+                return result
             with av.open(str(original)) as container:
                 if not container.streams.video:
                     raise HTTPException(422, "This file has no video stream. Choose a playable video.")
@@ -188,6 +222,61 @@ def create_app(
                 resolved = directory.resolve(strict=True)
                 if resolved.parent != videos_dir or resolved.name != identifier or directory.is_symlink():
                     raise RuntimeError("Refusing to clean an import directory outside this upload's assigned location.")
+                shutil.rmtree(resolved)
+
+    @app.post("/api/videos")
+    def upload_video(video: UploadFile):
+        return save_video(video, convert=True)
+
+    @app.post("/api/sources")
+    def upload_source(video: UploadFile):
+        return save_video(video, convert=False)
+
+    @app.get("/api/sources/{identifier}/original")
+    def source_original(identifier: UUID):
+        directory = videos_dir / str(identifier)
+        if not (directory / "source.json").is_file():
+            raise HTTPException(404, "The source video was not found. Choose your video again.")
+        return FileResponse(directory / "original", media_type="application/octet-stream")
+
+    @app.post("/api/sources/{identifier}/clips")
+    def create_clip(identifier: UUID, selection: ClipRequest):
+        directory = videos_dir / str(identifier)
+        metadata_path = directory / "source.json"
+        if not metadata_path.is_file():
+            raise HTTPException(404, "The source video was not found. Choose your video again.")
+        metadata = json.loads(metadata_path.read_text(encoding="utf8"))
+        fps = Fraction(selection.fps)
+        if fps <= 0 or fps > 240:
+            raise ValueError("Choose an output frame rate above zero and no higher than 240 fps.")
+        ratio = min(1, selection.max_dimension / max(metadata["width"], metadata["height"])) if selection.max_dimension else 1
+        width = int(metadata["width"] * ratio / 2) * 2
+        height = int(metadata["height"] * ratio / 2) * 2
+        clip_id = str(uuid4())
+        clip_dir = videos_dir / clip_id
+        clip_dir.mkdir(exist_ok=False)
+        completed = False
+        try:
+            result = transcode_clip(
+                directory / "original", clip_dir / "source.mp4",
+                start_seconds=selection.start_seconds, end_seconds=selection.end_seconds,
+                width=width, height=height, fps=fps,
+                max_decoded_bytes=max_decoded_bytes, max_duration_seconds=max_duration_seconds,
+            )
+            result.update({
+                "id": clip_id, "name": metadata["name"],
+                "source_url": f"/api/videos/{clip_id}/source.mp4",
+                "source_start_seconds": selection.start_seconds,
+                "source_end_seconds": selection.start_seconds + result["frame_count"] / float(fps),
+            })
+            (clip_dir / "video.json").write_text(json.dumps(result), encoding="utf8")
+            completed = True
+            return result
+        finally:
+            if not completed:
+                resolved = clip_dir.resolve(strict=True)
+                if resolved.parent != videos_dir or resolved.name != clip_id or clip_dir.is_symlink():
+                    raise RuntimeError("The incomplete clip directory is outside its assigned location.")
                 shutil.rmtree(resolved)
 
     @app.get("/api/videos/{identifier}/source.mp4")

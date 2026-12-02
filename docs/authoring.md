@@ -54,12 +54,29 @@ npm --prefix web run build
 
 Open **http://127.0.0.1:8768**.
 
-1. Upload a short video and choose a reference frame with a clear surface.
-2. Select its corners in **top-left, top-right, bottom-right, bottom-left** order.
-3. Add mask points if required. Positive points select an object; negative points
+1. Upload your original video. Use its preview and the start/end controls to
+   select one continuous shot. The complete source can be longer than 30 seconds.
+2. Choose the output size and frame rate. The studio shows the resulting
+   dimensions, frame count and decoded memory before you select **Apply clip**.
+   Original size is the default; any smaller size requires your selection.
+3. Apply the clip, then choose a reference frame with a clear surface. Select
+   its corners in **top-left, top-right, bottom-right, bottom-left** order.
+4. Add mask points if required. Positive points select an object; negative points
    exclude regions. Choose `surface` for the target or `foreground` for an occluder.
-4. Prepare the surface, open the resulting template, and add image or text layers.
-5. Adjust motion points when needed. Save the editable project or export a video.
+5. Prepare the surface, open the resulting template, and add image or text layers.
+6. Adjust motion points when needed. Save the editable project or export a video.
+
+Clip processing uses FFmpeg supplied by `imageio-ffmpeg`. It converts the chosen
+interval to H.264 with a constant frame rate, resizes to the selected dimensions
+and preserves the selected audio interval as AAC. Frame-rate conversion can
+duplicate or drop source frames. Output duration is rounded down to a whole
+number of output frames and displayed after processing. Changing clip settings
+clears the surface selection so its coordinates cannot refer to another clip.
+
+Clip times start at the first video frame. Original-codec previews require a
+browser-playable file whose video timeline begins at zero. The interface explains
+when that preview is unavailable and disables playhead selection. Numeric clip
+selection still uses the source metadata, and the applied clip starts at zero.
 
 The service listens on the local machine. One upload/conversion and one model
 preparation job can run at a time. Cancellation stops the preparation process.
@@ -122,12 +139,18 @@ sequence and degraded the cloth sequence; it is an explicit choice. See
 
 ## Input requirements
 
+- Exactly one video track with square pixels, at most 33,554,432 pixels per
+  frame, and display rotation in multiples of 90 degrees. Output frame rates
+  must be positive and at most 240 fps.
 - One continuous shot. Select an interval without an edit or camera cut; surface
   coordinates describe one physical panel through that continuous motion.
-- Constant frame rate, fixed resolution, even width and height, at least two frames.
-- Studio limits: 30 seconds, 512 MB uploaded, 2 GiB decoded RGB data. Shortening
-  footage or reducing resolution lowers preparation memory. The CLI does not
-  apply the studio size limits.
+- Original studio uploads can have variable frame rates and exceed 30 seconds;
+  the upload limit is 512 MB. The selected output interval must contain at least
+  two frames, last at most 30 seconds and use at most 2 GiB of decoded RGB data.
+  Choose a shorter interval or smaller output size when the estimate exceeds
+  that budget. Output dimensions are even, with the source aspect ratio retained
+  to within pixel rounding. The direct `prepare` CLI requires an already prepared
+  constant-frame-rate video and does not apply studio size limits.
 - One mono or stereo audio track. Authoring preserves its offset, resamples to
   48 kHz AAC and trims to the video interval. Select a single track and channel
   layout before importing other audio configurations.

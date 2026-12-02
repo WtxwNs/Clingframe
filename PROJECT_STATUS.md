@@ -6,116 +6,81 @@ Updated 2 December 2026.
 
 Clingframe prepares reusable video surface templates. Authors compute motion
 and visibility locally; recipients edit images and text and export in a browser.
-The target users are creators, merchandise designers and small brands making
-multiple design versions of footage. The portable editable artifact is the
-product's adoption hypothesis. Broad adoption remains unverified.
+Target users are creators, merchandise designers and small brands making design
+variations. Reuse of the portable editable artifact is the adoption hypothesis.
 
-GitHub publication is authorized. Community posts, direct outreach and new paid
-services are not authorized. The previous ScadLatch project remains preserved.
-The owner explicitly authorized public repository access and the online editor.
-The repository is public and Pages serves the `gh-pages` branch at `/`.
+GitHub publication, public repository access and the online editor are authorized.
+Community posts, direct outreach and new paid services are not authorized.
+The previous ScadLatch project remains preserved.
 
-## Verified implementation
-
-- Actual TAPNext++/SAM2.1 preparation on cloth and paper, both model resolutions.
-- Current 256-model complete paths: cloth 13.23 s preparation / 19.71 s including
-  native render; paper 13.42 s / 20.55 s. Timings exclude input decoding/downloads.
-- One complete 64-frame cloth preparation measured 1.600 GiB peak PyTorch
-  allocation and 1.996 GiB peak reservation. Device-wide sampled use reached
-  6,276 MiB from a 4,180 MiB baseline that includes other applications. Minimum
-  VRAM and smaller-GPU operation remain unverified.
-- Mean mesh interpolation error: cloth 3.361 px, paper 2.376 px. Full exclusions,
-  maximum errors and fitting tradeoffs are in docs/validation.md.
-- Reliable observations remain unchanged; bounded invisible intervals use PCHIP.
-  Endpoint motion requires continuously visible support. All checked meshes
-  retain positive triangle areas. The optional 512 model helps paper and harms
-  cloth; 256 remains the default.
-- Browser layers, corrections, save/reopen, cancellation and full-frame encoding
-  passed actual Chromium operation and independent PyAV decoding. Nonzero AAC
-  start and Opus timing were also checked. Opus tail differs by 16 samples/channel.
-- Real browser authoring completed upload, corner/mask selection, model processing,
-  opening, saving and 64-frame export. The default grid is 7 × 7.
-- Static subpath hosting passed real HTTP/DOM tests with zero author API,
-  non-GET or external-origin requests. Hosted authoring shows local setup
-  instructions. File submission requires a confirmed local service.
-- Nineteen Python checks pass. Browser numerical tests pass including the real
-  decoded mask contract when explicitly supplied. Production builds pass.
-- A separate fresh Python environment reproduced model execution on the same
-  Windows machine. An independent clean frontend copy completed npm installation,
-  20 numerical checks, build, actual browser editing/persistence/export and
-  independent 64-frame output decoding using the public instructions.
-- Directly opened HTML includes the app, three real templates, artwork and
-  full licenses. Isolated file-protocol operation completes editing,
-  saving/reopening and full export with zero HTTP requests. Cloth and paper
-  exports retain all 64 frames with exact nominal timestamps and checked
-  design changes.
-- A continuous 80-frame Cooper Hewitt garment closeup was prepared in 14.92 s
-  with the default models. Its small editable panel marker follows the cloth
-  and is covered by fingers. An independent agent inspected all 80 frames;
-  the scoped result and generic design-check limitation are in docs/validation.md.
-- Source credit is available in the editor, preserved in saved projects and
-  written into video comment metadata. Actual MP4 metadata was read back.
-- Actual 33.72-second garment and 41.88-second cloth/paper demonstrations,
-  editable projects and exported videos are in docs/media. Recordings retain
-  real playback and export time. The garment preview includes all 80 frames
-  at original speed, with the detail crop and source credit disclosed.
-
-## Published release
+## Current delivery
 
 Public repository: https://github.com/WtxwNs/Clingframe.
-Current release: https://github.com/WtxwNs/Clingframe/releases/tag/v0.1.0-alpha.2.
-Published on 21 November 2026 at 01:05:11 Asia/Shanghai from commit
-`6d9d1fe1a62b30332cbe08e6c66e2385a1758295`.
+Online editor: https://wtxwns.github.io/Clingframe/.
+The public alpha.2 release and Pages are available. Alpha.3 source and artifacts
+are prepared for publication, with the checks below complete.
 
-Release attachments are the directly opened HTML (4,956,018 bytes), static
-hosting ZIP (3,309,269 bytes), Python wheel (37,058 bytes), garment template
-(1,088,531 bytes), and actual demonstration (6,888,231 bytes). Package integrity
-and 34 comparisons with current source/distribution files passed. Actual demo
-export retains 80 frames, exact nominal timestamps and the complete source credit.
-English and Chinese instructions, source licenses and contribution guidance are
-included. Mediabunny's MPL-2.0 license and source location are distributed.
+Alpha.3 provides a 4,967,075-byte standalone HTML, a 3,312,204-byte static ZIP,
+and a 42,615-byte Python wheel. Archive contents, all packaged source modules,
+dependency metadata, README and licenses match the current build inputs. The
+installed wheel completed actual 64-frame conversion using separately installed
+dependencies. English and Chinese instructions describe the complete authoring
+and editing paths. Sources and licenses are in THIRD_PARTY.md.
 
-The online editor https://wtxwns.github.io/Clingframe/ returns HTTP 200.
-Pages deployment run `46863484389` passed on 2 December 2026, using prebuilt
-files on `gh-pages` with `.nojekyll` from commit
-`fd2a85be04e3ff6a412ae05615b6ce4df748a556`. An independent actual HTTPS workflow
-completed editing, saving/reopening, source-credit download and 80-frame export.
-Requests were four same-origin static GETs; no uploads, author API calls or page
-errors occurred. Hosted creation shows local-author instructions.
+## Verified behavior
 
-GitHub-hosted CI run `44785572068`, attempt 2, passed on 2 December 2026 for
-commit `0b85b6be8e1153ea3d4b9bd290b5ad1969154a36`. CPU media/geometry checks,
-distributed-template decoding, all 20 project/mask checks with zero skips,
-the browser build and the standalone HTML build succeeded. Actual model
-inference and browser editing/export are outside this workflow's scope.
+- Original-video upload, interval selection, explicit size/rate selection,
+  conversion and local template preparation are connected end to end.
+  Source uploads support 512 MB; selected clips support 30 seconds and 2 GiB
+  decoded RGB. Original duration and VFR do not impose those clip limits.
+- Actual full Cooper Hewitt input produces the selected 80-frame clip, source,
+  mask and 49-point mesh. Model preparation took 13.93 seconds after decoding.
+  Browser upload/model/edit/save/reopen/export retains all 80 frames. Cloth
+  completes the same path with all 64 frames and passes the existing design
+  pixel checks. Reference-frame and time-origin handling are exercised.
+- Bounded hidden-point interpolation follows affine motion coordinates.
+  Seven actual saved track sets pass the existing geometry checks; trusted
+  observations remain exact. Current cloth/paper256 overall errors are
+  3.368/2.367 px. Hidden-point accuracy and transition movement have explicit
+  tradeoffs documented in docs/validation.md and docs/project-format.md.
+- Thirty-three Python tests pass, including actual clip conversion and the
+  saved real-tracker regression. Twenty frontend checks pass with real decoded
+  masks. Actual upload limits, concurrent rejection and serial completion pass.
+- Browser and standalone builds pass. All three standalone template workflows
+  pass save/reopen/export with zero HTTP requests and page errors. Independent
+  cloth/paper decoding retains every frame and passes design-change checks.
+- Original templates, a real 34-second garment walkthrough, complete exported
+  videos, source attribution and editable projects remain available. Project
+  saves retain SOURCE.txt, and exported video includes its notice in metadata.
+- GitHub-hosted CI has passed CPU geometry/media, actual template decoding,
+  project/mask checks and both builds. Actual model inference and browser
+  encoding use the separate local checks described in docs/validation.md.
 
-An independent agent anonymously downloaded the public alpha.2 HTML and opened
-that file alone in isolated Chromium. Editing the garment label, saving/reopening,
-downloading source credit and complete video export succeeded, with zero HTTP
-requests and page errors. Independent decoding found 80/80 frames, correct timing
-and exact agreement among video comment, downloaded credit and project SOURCE.txt.
+The environment is Windows, Python 3.12.13, Node 24.18.0, PyTorch 2.9.1+cu128,
+and RTX 5090 Laptop GPU with 24,463 MiB VRAM. Model weights total about 2.72 GB.
+Models, media and intermediate evidence stay in ignored .cache. A prior fresh
+Python/frontend environment reproduced the documented installation on this
+same machine; other-machine compatibility remains unverified.
 
-The actual development environment is Windows, Node 24.18.0, Python 3.12.13,
-PyTorch 2.9.1+cu128 and RTX 5090 Laptop GPU (24,463 MiB VRAM). Models and working
-media are in ignored .cache; project dependencies are in .venv and web/node_modules.
+## Limits and adoption evidence
 
-## Remaining evidence
+The new authored garment text changes 346/337/179 eligible pixels at the three
+samples and does not pass the existing 500-pixel minimum. Media completeness
+and persistence pass independently. Garment hidden-point accuracy lacks point
+annotations; broad clothing quality and pixel-level segmentation accuracy remain
+unverified. The earlier small white marker also has its documented partially
+occluded sample below that criterion. No threshold changed or visual review was
+added in this round.
 
-The garment result establishes a small panel marker in one continuous shot.
-General clothing, packaging, fine tracking drift and pixel-level segmentation
-quality remain unverified. The white marker's partly occluded sample at frame
-60 remains below the generic 500-pixel design-change criterion. The independent
-frame review is a separate, scoped observation. No validation threshold changed.
+GitHub traffic for 18 November–1 December shows 12 views / 1 unique and 46 clones /
+19 unique, all on 20 November. Development and delivery checks overlap those counts. Attachment
+downloads also include internal checks. These figures establish neither external
+task completion nor adoption. The latest observed stars, forks and issues are
+zero. No community announcement or direct outreach was sent. An optional GitHub
+issue form accepts actual use reports; the product submits no feedback itself.
 
-The current GitHub check finds zero stars, forks and issues. Actual external
-task completion and reuse remain unverified. Internal attachment downloads are
-delivery checks. No community announcement or direct outreach was sent.
-
-The user authorized visual inspection of the licensed garment case and its
-generated outputs. That review is complete. Alpha.2 assets and the online editor
-are public. Prior independent download and HTTPS verification passed.
-A voluntary GitHub issue form asks about actual task completion, help,
-recipient results and a second task.
-No feedback is submitted automatically. Next: address incoming evidence about
-usefulness and reuse. Independent user use, repeat use, third-party integration
-and release-day impact remain unverified.
+Next: publish and verify alpha.3 delivery under the existing GitHub authorization,
+then address concrete incoming use evidence. Engineering checks, publication,
+external task completion, repeat use, integration and impact are separate states.
+External adoption and release-day impact remain unverified; the overall goal
+remains active.

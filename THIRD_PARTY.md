@@ -1,6 +1,6 @@
 # Third-party sources and notices
 
-Checked on 20–21 November 2026 against the installed package metadata, distributed
+Checked on 20–21 November and 2 December 2026 against the installed package metadata, distributed
 license files and the official model and dataset sources identified below.
 Clingframe's own source uses [Apache-2.0](LICENSE).
 
@@ -84,8 +84,9 @@ are distributed under the project's [Apache-2.0 license](LICENSE). The PNG is a
 ## Python dependencies
 
 These are the installed versions in the fresh Python environment used for the
-recorded reproduction on 20 November 2026. The project requirements permit later
-compatible versions; this table records that inspected environment.
+recorded reproduction on 20 November 2026, with imageio-ffmpeg added and inspected
+on 2 December. The project requirements permit later compatible versions;
+this table records that inspected environment.
 
 | Direct package | Inspected version | Package source license |
 | --- | --- | --- |
@@ -93,6 +94,7 @@ compatible versions; this table records that inspected environment.
 | SciPy | 1.18.1 | BSD-3-Clause |
 | opencv-python | 5.1.0.95 | MIT packaging; Apache-2.0 OpenCV library |
 | PyAV (`av`) | 19.0.2 | BSD-3-Clause |
+| imageio-ffmpeg | 0.7.0 | BSD-2-Clause Python package; bundled FFmpeg has separate terms |
 | PyTorch (`torch`) | 2.9.1+cu128 | BSD-3-Clause |
 | TorchVision | 0.24.1+cu128 | BSD-3-Clause |
 | einops | 0.8.2 | MIT |
@@ -125,6 +127,15 @@ The current encoder uses `libx264` through PyAV. This repository does not contai
 a redistributed FFmpeg binary bundle. A separately packaged native application
 would need notices and corresponding source information for the exact libraries
 it ships.
+
+The local clip importer invokes the FFmpeg executable supplied by the installed
+`imageio-ffmpeg` wheel. The inspected Windows executable identifies itself as
+FFmpeg 7.1 essentials from gyan.dev, configured with GPL and version-3 components.
+It is installed separately as a dependency and is not embedded in Clingframe's
+source, Python wheel or browser distribution. The dependency's
+[upstream source and binary provenance](https://github.com/imageio/imageio-ffmpeg)
+describe platform-specific binaries and their sources. Redistributors bundling
+that executable must retain the applicable FFmpeg notices and source obligations.
 
 ## Browser runtime dependencies
 

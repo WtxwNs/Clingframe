@@ -46,9 +46,14 @@ Triangles have positive signed area in screen coordinates. The current adapter
 records TAPNext++ visibility as 0 or 1; these values do not certify geometric
 accuracy. Surface preparation preserves every observation whose confidence is
 at least 0.6 at its exact tracked coordinates. For an invisible interval with
-observations on both sides, SciPy PCHIP interpolates the pixel X and Y coordinates
-using up to two nearest observations on each side. It preserves the confidence
-values recorded by the tracker.
+observations on both sides, each required frame's trustworthy anchors define a
+confidence-weighted affine transform from the normalized reference surface to
+the current frame. The observed endpoint coordinates are mapped back through
+these transforms. SciPy PCHIP interpolates their residuals from the reference
+coordinates, using up to two nearest observations on each side, and the current
+frame's transform maps the result into screen coordinates. This lets hidden
+vertices follow nonlinear overall motion between their observations. The
+tracker's confidence values remain unchanged.
 
 An invisible interval at the beginning or end of a clip uses affine motion from
 one fixed set of supporting vertices that stay visible throughout that interval
@@ -57,19 +62,24 @@ offset from this affine motion. At least six noncollinear visible anchors are
 required in every frame; endpoint prediction additionally requires six
 continuously visible supporting anchors. A vertex with no trustworthy observation,
 insufficient support, or any folded or nearly edge-on output triangle stops
-preparation with an error.
+preparation with an error. A singular or orientation-reversing affine coordinate
+system also stops a bounded-interval prediction. Fully observed surfaces do not
+require an affine coordinate system; their observed mesh is checked directly.
 
 This interpolation preserves tracker localization errors and does not denoise
 visible observations. Missing motion is an estimate; fast deformation and long
-occlusions can remain inaccurate. On the evaluated cloth256 sequence, invisible
-point error had a mean of 4.151 pixels and a maximum of 8.844 pixels; preserving
-observations trades away part of spatial smoothing's denoising effect. The
-paper256 visibility-switch maximum step was 4.070 pixels. These are DOT annotation
-displacement-interpolation checks, which include calibration/interpolation error,
-not a guarantee for other videos. Complete coordinates, visible/invisible segment
-statistics and triangle checks are reproducible with
-`scripts/check_temporal_fit.py` and the input acquisition instructions in
-[inputs.md](inputs.md).
+occlusions can remain inaccurate. Changing visible support and local deformation
+can increase movement at a visibility transition. On the evaluated cloth256
+sequence, invisible-point error has a mean of 5.689 pixels and a maximum of
+10.779 pixels; paper256's corresponding values are 3.403 and 6.619 pixels.
+Maximum visibility-transition steps are 5.298 and 8.436 pixels respectively.
+These DOT displacement-interpolation checks include calibration and interpolation
+error. The imported garment regression checks geometry and observation
+preservation without point annotations. See [validation.md](validation.md) for
+the measured tradeoffs and [inputs.md](inputs.md) for the input sources. Run
+`python -m unittest discover -s tests -p test_surface.py` for mathematical checks
+and the saved real-tracker regression; obtaining and evaluating DOT footage uses
+`scripts/check_real_project.py`.
 
 Frame `i` covers source time `[i / fps, (i + 1) / fps)`. The browser uses the
 decoded source frame's media timestamp to select both geometry and occlusion.

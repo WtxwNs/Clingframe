@@ -41,9 +41,27 @@ Start the local author service and install its tracking models using the reposit
 
 Video selection and preparation are enabled only on `localhost`, `127.0.0.1`, or `[::1]` after the local service confirms that its models are ready. A hosted editor displays instructions for starting that local studio. It keeps template editing and export available, and sends no source footage to its hosting provider.
 
-Choose **Create surface**, upload your video, and select a clear reference frame. Click the surface's top-left, top-right, bottom-right, and bottom-left corners; drag any corner to adjust it. The default surface grid has 7 × 7 points. Optional positive and negative mask points identify a foreground object or the target surface. With no mask points, the artwork can cover objects in front of the surface.
+Choose **Create surface** and upload your original video. Preview it and set the
+start/end times, output size and constant frame rate. **Apply clip** converts only
+that interval; the interface shows its exact frame count, duration and dimensions.
+Then select a clear reference frame and click the surface's top-left, top-right,
+bottom-right and bottom-left corners. The default surface grid has 7 × 7 points.
+Optional positive and negative mask points identify a foreground object or the
+target surface. With no mask points, the artwork can cover objects in front.
 
-Choose **Create surface project** to run preparation. The selection stays fixed during processing. The progress panel supports cancellation; completed projects open directly in the editor. Uploads stay on the local machine. The server accepts constant-frame-rate clips up to 30 seconds and 512 MB, with a 2 GB decoded-video limit. Variable-frame-rate video is rejected; convert it to constant frame rate before uploading.
+Choose **Create surface project** to run preparation. The selection stays fixed
+during processing. The progress panel supports cancellation; completed projects
+open directly in the editor. Uploads stay on the local machine and can be up to
+512 MB. Original duration and variable frame rate do not impose the clip limits:
+the selected output must fit 30 seconds and 2 GiB of decoded RGB. The interface
+shows the estimate and rejects excessive settings before conversion. Conversion
+uses the requested size and frame rate, including necessary frame duplication
+or dropping; it never automatically selects a lower resolution.
+
+Start/end values are relative to the first video frame. Native original-file
+preview requires a supported codec and a zero-origin video timeline. The UI
+explains unavailable previews and disables playhead selection; numeric selection
+uses the source metadata and produces a zero-origin H.264 clip.
 
 ## Create and export
 
